@@ -1,0 +1,671 @@
+// Package mcp 是 kubuddy MCP 端点（POST /mcp）的 Go 客户端。
+//
+// 协议对齐服务端的 Spring AI STREAMABLE 实现（协议版本 2025-03-26）：
+//   - 鉴权只认机器 API Key（Authorization: Bearer <AK>.<SK>），JWT 一律 401；
+//   - initialize 返回 application/json，并在响应头带 Mcp-Session-Id；
+//   - 其余 method 必须带 Mcp-Session-Id 与 Accept: text/event-stream 或 application/json，
+//     响应体是 SSE 帧（id:<session> / event:message / data:<json>）；
+//   - 工具可见性由服务端按用户白名单 → RBAC → capability → 审批门裁剪。
+//
+// 最小示例：
+//
+//	cli, err := mcp.NewClient(
+//		mcp.WithBaseURL("http://kubuddy:9090"),
+//		mcp.WithAccessKey("AK", "SK"),
+//	)
+//	if err != nil { ... }
+//	tools, err := cli.ListTools(ctx)
+//	res, err := cli.CallTool(ctx, "list_clusters", map[string]any{})
+//	if err != nil { ... }
+//	if res.IsError { ... }
+//	fmt.Println(res.Text())
+package mcp
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+	"unicode"
+)
+
+const (
+	// DefaultBaseURL 是 kubuddy 主端口默认地址（MCP 与 REST 同端口）。
+	DefaultBaseURL = "http://127.0.0.1:9090"
+	// DefaultPath 是 MCP 端点路径。
+	DefaultPath = "/mcp"
+	// DefaultTimeout 是单次 HTTP 请求默认超时；阻塞型工具（如等待审批）请用 WithTimeout 放大。
+	DefaultTimeout = 60 * time.Second
+	// DefaultUserAgent 是默认 User-Agent。
+	DefaultUserAgent = "kubuddy-sdk/0.1.0"
+	// ProtocolVersion 是客户端在 initialize 中声明的 MCP 协议版本。
+	ProtocolVersion = "2025-03-26"
+	// SessionIDHeader 是承载 MCP 会话 ID 的请求 / 响应头。
+	SessionIDHeader = "Mcp-Session-Id"
+)
+
+// 哨兵错误（*HTTPError 实现 Unwrap，可用 errors.Is 判断）。
+var (
+	ErrMissingAccessKey = errors.New("mcp: access key is required (WithAccessKey)")
+	ErrUnauthorized     = errors.New("mcp: unauthorized")
+	ErrForbidden        = errors.New("mcp: forbidden")
+	ErrSessionNotFound  = errors.New("mcp: session not found")
+)
+
+// ClientInfo 是 initialize 请求里的 clientInfo（服务端用它记录计划的 client_name）。
+type ClientInfo struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+}
+
+// ServerInfo 是 initialize 响应里的 serverInfo。
+type ServerInfo struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+}
+
+// InitializeResult 是 initialize 的结果。
+type InitializeResult struct {
+	ProtocolVersion string          `json:"protocolVersion"`
+	Capabilities    json.RawMessage `json:"capabilities,omitempty"`
+	ServerInfo      ServerInfo      `json:"serverInfo"`
+}
+
+// Tool 是 tools/list 返回的一个工具声明。
+type Tool struct {
+	Name        string          `json:"name"`
+	Description string          `json:"description"`
+	InputSchema json.RawMessage `json:"inputSchema"`
+	Annotations json.RawMessage `json:"annotations,omitempty"`
+}
+
+// Content 是 tools/call 结果 content 数组里的一项（常见是 {type:"text",text:"..."}）。
+type Content struct {
+	Type     string `json:"type"`
+	Text     string `json:"text,omitempty"`
+	Data     string `json:"data,omitempty"`
+	MimeType string `json:"mimeType,omitempty"`
+}
+
+// CallToolResult 是 tools/call 的结果。
+// IsError 是工具级错误（如审批门拦截、未知工具返回的 success:false 信封），不是协议错误。
+type CallToolResult struct {
+	Content           []Content       `json:"content"`
+	IsError           bool            `json:"isError,omitempty"`
+	StructuredContent json.RawMessage `json:"structuredContent,omitempty"`
+}
+
+// Text 拼接所有 text content（换行分隔）。
+func (r *CallToolResult) Text() string {
+	if r == nil {
+		return ""
+	}
+	parts := make([]string, 0, len(r.Content))
+	for _, c := range r.Content {
+		if c.Text != "" {
+			parts = append(parts, c.Text)
+		}
+	}
+	return strings.Join(parts, "\n")
+}
+
+// RPCError 是 JSON-RPC 2.0 错误对象（协议级错误，如 -32602 未知工具、-32001 未认证）。
+type RPCError struct {
+	Code    int             `json:"code"`
+	Message string          `json:"message"`
+	Data    json.RawMessage `json:"data,omitempty"`
+}
+
+// Error 实现 error。
+func (e *RPCError) Error() string {
+	if len(e.Data) > 0 && string(e.Data) != "null" {
+		return fmt.Sprintf("mcp: rpc error %d: %s (%s)", e.Code, e.Message, string(e.Data))
+	}
+	return fmt.Sprintf("mcp: rpc error %d: %s", e.Code, e.Message)
+}
+
+// HTTPError 是 MCP 端点的非 2xx 响应（401 / 400 / 404 等）。
+type HTTPError struct {
+	StatusCode int
+	Message    string
+	RequestID  string
+	Body       []byte
+}
+
+// Error 实现 error。
+func (e *HTTPError) Error() string {
+	msg := fmt.Sprintf("mcp: HTTP %d", e.StatusCode)
+	if e.Message != "" {
+		msg += ": " + e.Message
+	}
+	return msg
+}
+
+// Unwrap 把常见状态映射为哨兵错误。
+func (e *HTTPError) Unwrap() error {
+	switch e.StatusCode {
+	case http.StatusUnauthorized:
+		return ErrUnauthorized
+	case http.StatusForbidden:
+		return ErrForbidden
+	case http.StatusNotFound:
+		if strings.Contains(e.Message, "Session not found") {
+			return ErrSessionNotFound
+		}
+	}
+	return nil
+}
+
+type config struct {
+	baseURL    *url.URL
+	accessKey  string
+	secretKey  string
+	httpClient *http.Client
+	timeout    time.Duration
+	userAgent  string
+	clientInfo ClientInfo
+}
+
+// Option 配置 Client。
+type Option func(*config) error
+
+// WithBaseURL 设置 kubuddy 主端口地址（默认 DefaultBaseURL）。
+func WithBaseURL(raw string) Option {
+	return func(c *config) error {
+		u, err := parseBaseURL(raw)
+		if err != nil {
+			return fmt.Errorf("mcp: invalid base URL %q: %w", raw, err)
+		}
+		c.baseURL = u
+		return nil
+	}
+}
+
+// WithAccessKey 设置机器身份凭据（<AK>.<SK>）。服务端 MCP 面只认它，JWT 一律 401。
+func WithAccessKey(accessKey, secretKey string) Option {
+	return func(c *config) error {
+		if err := validateKeyPart("access key", accessKey); err != nil {
+			return fmt.Errorf("mcp: %w", err)
+		}
+		if err := validateKeyPart("secret key", secretKey); err != nil {
+			return fmt.Errorf("mcp: %w", err)
+		}
+		c.accessKey = accessKey
+		c.secretKey = secretKey
+		return nil
+	}
+}
+
+// WithHTTPClient 使用自定义 http.Client（设置后 WithTimeout 不再生效）。
+func WithHTTPClient(hc *http.Client) Option {
+	return func(c *config) error {
+		if hc == nil {
+			return errors.New("mcp: http client is nil")
+		}
+		c.httpClient = hc
+		return nil
+	}
+}
+
+// WithTimeout 设置单次请求超时（默认 DefaultTimeout）。
+func WithTimeout(d time.Duration) Option {
+	return func(c *config) error {
+		if d <= 0 {
+			return errors.New("mcp: timeout must be positive")
+		}
+		c.timeout = d
+		return nil
+	}
+}
+
+// WithUserAgent 设置 User-Agent。
+func WithUserAgent(ua string) Option {
+	return func(c *config) error {
+		c.userAgent = strings.TrimSpace(ua)
+		return nil
+	}
+}
+
+// WithClientInfo 设置 initialize 的 clientInfo（服务端用于变更计划的 client_name 与审计）。
+func WithClientInfo(name, version string) Option {
+	return func(c *config) error {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			return errors.New("mcp: client name is required")
+		}
+		c.clientInfo = ClientInfo{Name: name, Version: strings.TrimSpace(version)}
+		return nil
+	}
+}
+
+// Client 是 kubuddy MCP 客户端；并发安全，内部维护单个 MCP 会话。
+type Client struct {
+	endpoint   string
+	accessKey  string
+	httpClient *http.Client
+	userAgent  string
+	clientInfo ClientInfo
+	nextID     atomic.Int64
+	mu         sync.Mutex
+	sessionID  string
+	initResult *InitializeResult
+}
+
+// NewClient 构造 MCP 客户端（access key 必填）。
+func NewClient(opts ...Option) (*Client, error) {
+	base, err := parseBaseURL(DefaultBaseURL)
+	if err != nil {
+		return nil, err
+	}
+	cfg := &config{
+		baseURL:    base,
+		timeout:    DefaultTimeout,
+		userAgent:  DefaultUserAgent,
+		clientInfo: ClientInfo{Name: "kubuddy-sdk", Version: "0.1.0"},
+	}
+	for _, opt := range opts {
+		if opt == nil {
+			continue
+		}
+		if err := opt(cfg); err != nil {
+			return nil, err
+		}
+	}
+	if cfg.accessKey == "" || cfg.secretKey == "" {
+		return nil, ErrMissingAccessKey
+	}
+	hc := cfg.httpClient
+	if hc == nil {
+		hc = &http.Client{Timeout: cfg.timeout}
+	}
+	return &Client{
+		endpoint:   strings.TrimRight(cfg.baseURL.String(), "/") + DefaultPath,
+		accessKey:  cfg.accessKey + "." + cfg.secretKey,
+		httpClient: hc,
+		userAgent:  cfg.userAgent,
+		clientInfo: cfg.clientInfo,
+	}, nil
+}
+
+// Initialize 建立 MCP 会话（initialize + notifications/initialized）。
+// 已建立会话时直接返回缓存结果；会话失效时由调用路径自动重建（也可手动 ResetSession）。
+func (c *Client) Initialize(ctx context.Context) (*InitializeResult, error) {
+	if err := c.ensureSession(ctx); err != nil {
+		return nil, err
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.initResult == nil {
+		return &InitializeResult{}, nil
+	}
+	cp := *c.initResult
+	return &cp, nil
+}
+
+// ResetSession 丢弃本地会话状态；下一次调用会自动重新 initialize。
+func (c *Client) ResetSession() {
+	c.mu.Lock()
+	c.sessionID = ""
+	c.initResult = nil
+	c.mu.Unlock()
+}
+
+// SessionID 返回当前会话 ID（未建立会话时为空串）。
+func (c *Client) SessionID() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.sessionID
+}
+
+// Ping 调用 MCP ping。
+func (c *Client) Ping(ctx context.Context) error {
+	return c.call(ctx, "ping", map[string]any{}, nil)
+}
+
+// ListTools 返回当前凭据可见的工具清单（服务端按 RBAC / capability / 审批门裁剪后的子集）。
+func (c *Client) ListTools(ctx context.Context) ([]Tool, error) {
+	var res struct {
+		Tools []Tool `json:"tools"`
+	}
+	if err := c.call(ctx, "tools/list", map[string]any{}, &res); err != nil {
+		return nil, err
+	}
+	return res.Tools, nil
+}
+
+// CallTool 调用一个 MCP 工具。args 为 nil 时发送空对象。
+// 工具级错误体现在返回结果的 IsError 字段（不是 error）；协议 / 传输错误才返回 error。
+func (c *Client) CallTool(ctx context.Context, name string, args any) (*CallToolResult, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil, errors.New("mcp: tool name is required")
+	}
+	if args == nil {
+		args = map[string]any{}
+	}
+	var res CallToolResult
+	if err := c.call(ctx, "tools/call", map[string]any{"name": name, "arguments": args}, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type rpcRequest struct {
+	JSONRPC string `json:"jsonrpc"`
+	ID      *int64 `json:"id,omitempty"`
+	Method  string `json:"method"`
+	Params  any    `json:"params,omitempty"`
+}
+
+type rpcResponse struct {
+	JSONRPC string          `json:"jsonrpc"`
+	ID      json.RawMessage `json:"id,omitempty"`
+	Result  json.RawMessage `json:"result,omitempty"`
+	Error   *RPCError       `json:"error,omitempty"`
+}
+
+func (r *rpcResponse) idInt() int64 {
+	var n int64
+	if err := json.Unmarshal(r.ID, &n); err == nil {
+		return n
+	}
+	var s string
+	if err := json.Unmarshal(r.ID, &s); err == nil {
+		if n, err := strconv.ParseInt(s, 10, 64); err == nil {
+			return n
+		}
+	}
+	return -1
+}
+
+func (c *Client) nextRequestID() int64 { return c.nextID.Add(1) }
+
+// ensureSession 建立并缓存 MCP 会话（持锁执行，避免并发 initialize 建出多个会话）。
+func (c *Client) ensureSession(ctx context.Context) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.sessionID != "" {
+		return nil
+	}
+	id := c.nextRequestID()
+	req := rpcRequest{
+		JSONRPC: "2.0",
+		ID:      &id,
+		Method:  "initialize",
+		Params: map[string]any{
+			"protocolVersion": ProtocolVersion,
+			"capabilities":    map[string]any{},
+			"clientInfo":      c.clientInfo,
+		},
+	}
+	raw, header, err := c.doRaw(ctx, req, "")
+	if err != nil {
+		return err
+	}
+	sid := strings.TrimSpace(header.Get(SessionIDHeader))
+	if sid == "" {
+		return errors.New("mcp: initialize response missing Mcp-Session-Id header")
+	}
+	var resp rpcResponse
+	if err := decodeRPCResponse(raw, header.Get("Content-Type"), id, &resp); err != nil {
+		return err
+	}
+	if resp.Error != nil {
+		return resp.Error
+	}
+	var initRes InitializeResult
+	if err := json.Unmarshal(resp.Result, &initRes); err != nil {
+		return fmt.Errorf("mcp: decode initialize result: %w", err)
+	}
+	// JSON-RPC 通知：无 id，服务端回 202 Accepted（无响应体）。
+	if _, _, err := c.doRaw(ctx, map[string]any{
+		"jsonrpc": "2.0",
+		"method":  "notifications/initialized",
+	}, sid); err != nil {
+		return fmt.Errorf("mcp: send initialized notification: %w", err)
+	}
+	c.sessionID = sid
+	c.initResult = &initRes
+	return nil
+}
+
+// call 发送需要响应的 JSON-RPC 请求；会话失效（404 Session not found）时重建会话并重试一次。
+func (c *Client) call(ctx context.Context, method string, params any, out any) error {
+	for attempt := range 2 {
+		if err := c.ensureSession(ctx); err != nil {
+			return err
+		}
+		c.mu.Lock()
+		sid := c.sessionID
+		c.mu.Unlock()
+		id := c.nextRequestID()
+		req := rpcRequest{JSONRPC: "2.0", ID: &id, Method: method, Params: params}
+		raw, header, err := c.doRaw(ctx, req, sid)
+		if err != nil {
+			if attempt == 0 && errors.Is(err, ErrSessionNotFound) {
+				c.ResetSession()
+				continue
+			}
+			return err
+		}
+		var resp rpcResponse
+		if err := decodeRPCResponse(raw, header.Get("Content-Type"), id, &resp); err != nil {
+			return err
+		}
+		if resp.Error != nil {
+			return resp.Error
+		}
+		if out == nil {
+			return nil
+		}
+		trimmed := bytes.TrimSpace(resp.Result)
+		if len(trimmed) == 0 || string(trimmed) == "null" {
+			return nil
+		}
+		if err := json.Unmarshal(trimmed, out); err != nil {
+			return fmt.Errorf("mcp: decode %s result: %w", method, err)
+		}
+		return nil
+	}
+	return errors.New("mcp: session re-initialization did not succeed")
+}
+
+func (c *Client) doRaw(ctx context.Context, payload any, sessionID string) ([]byte, http.Header, error) {
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return nil, nil, fmt.Errorf("mcp: encode request: %w", err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint, bytes.NewReader(body))
+	if err != nil {
+		return nil, nil, fmt.Errorf("mcp: build request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	req.Header.Set("Authorization", "Bearer "+c.accessKey)
+	if c.userAgent != "" {
+		req.Header.Set("User-Agent", c.userAgent)
+	}
+	if sessionID != "" {
+		req.Header.Set(SessionIDHeader, sessionID)
+	}
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, nil, fmt.Errorf("mcp: post %s: %w", c.endpoint, err)
+	}
+	raw, readErr := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if readErr != nil {
+		return nil, resp.Header, fmt.Errorf("mcp: read response: %w", readErr)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, resp.Header, newHTTPError(resp.StatusCode, resp.Header.Get("Kb-Request-Id"), raw)
+	}
+	return raw, resp.Header, nil
+}
+
+func newHTTPError(status int, requestID string, body []byte) *HTTPError {
+	e := &HTTPError{
+		StatusCode: status,
+		RequestID:  requestID,
+		Body:       append([]byte(nil), body...),
+	}
+	trimmed := bytes.TrimSpace(body)
+	if len(trimmed) == 0 {
+		return e
+	}
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal(trimmed, &obj); err == nil && obj != nil {
+		var s string
+		if raw, ok := obj["message"]; ok && json.Unmarshal(raw, &s) == nil {
+			e.Message = s
+		}
+		if e.Message == "" {
+			if raw, ok := obj["localizedMessage"]; ok && json.Unmarshal(raw, &s) == nil {
+				e.Message = s
+			}
+		}
+		if e.Message == "" {
+			if raw, ok := obj["error"]; ok {
+				if json.Unmarshal(raw, &s) == nil {
+					e.Message = s
+				} else {
+					var rpcErr struct {
+						Message string          `json:"message"`
+						Data    json.RawMessage `json:"data"`
+					}
+					if json.Unmarshal(raw, &rpcErr) == nil && rpcErr.Message != "" {
+						e.Message = rpcErr.Message
+						var dataStr string
+						if json.Unmarshal(rpcErr.Data, &dataStr) == nil && dataStr != "" {
+							e.Message = rpcErr.Message + ": " + dataStr
+						}
+					}
+				}
+			}
+		}
+		if e.Message == "" {
+			e.Message = string(trimmed)
+		}
+	}
+	return e
+}
+
+// decodeRPCResponse 解析 JSON-RPC 响应：initialize/ping 为 application/json，
+// 其余方法为 text/event-stream 的单帧 SSE（data:<json>）。
+func decodeRPCResponse(raw []byte, contentType string, wantID int64, out *rpcResponse) error {
+	if len(bytes.TrimSpace(raw)) == 0 {
+		return errors.New("mcp: empty response body")
+	}
+	if strings.Contains(strings.ToLower(contentType), "text/event-stream") {
+		var fallback *rpcResponse
+		for _, data := range sseDataFrames(raw) {
+			var resp rpcResponse
+			if err := json.Unmarshal(data, &resp); err != nil {
+				continue
+			}
+			if len(resp.ID) > 0 && resp.idInt() == wantID {
+				*out = resp
+				return nil
+			}
+			if fallback == nil {
+				cp := resp
+				fallback = &cp
+			}
+		}
+		if fallback != nil {
+			*out = *fallback
+			return nil
+		}
+		return errors.New("mcp: no JSON-RPC message found in SSE response")
+	}
+	if err := json.Unmarshal(raw, out); err != nil {
+		return fmt.Errorf("mcp: decode JSON-RPC response: %w", err)
+	}
+	return nil
+}
+
+// sseDataFrames 从 SSE 响应体提取所有事件的 data 载荷（多行 data 以换行拼接）。
+func sseDataFrames(raw []byte) [][]byte {
+	var frames [][]byte
+	var dataLines [][]byte
+	flush := func() {
+		if len(dataLines) == 0 {
+			return
+		}
+		frames = append(frames, bytes.Join(dataLines, []byte("\n")))
+		dataLines = nil
+	}
+	sc := bufio.NewScanner(bytes.NewReader(raw))
+	sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
+	for sc.Scan() {
+		line := strings.TrimRight(sc.Text(), "\r")
+		if line == "" {
+			flush()
+			continue
+		}
+		if strings.HasPrefix(line, ":") {
+			continue
+		}
+		if value, ok := strings.CutPrefix(line, "data:"); ok {
+			value = strings.TrimPrefix(value, " ")
+			dataLines = append(dataLines, []byte(value))
+		}
+	}
+	flush()
+	return frames
+}
+
+func parseBaseURL(raw string) (*url.URL, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, errors.New("empty URL")
+	}
+	u, err := url.Parse(raw)
+	if err != nil {
+		return nil, err
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return nil, fmt.Errorf("scheme must be http or https, got %q", u.Scheme)
+	}
+	if u.Host == "" {
+		return nil, errors.New("host is required")
+	}
+	if u.User != nil {
+		return nil, errors.New("userinfo in URL is not supported; use WithAccessKey")
+	}
+	if u.RawQuery != "" || u.Fragment != "" {
+		return nil, errors.New("query or fragment is not allowed")
+	}
+	u.Path = strings.TrimRight(u.Path, "/")
+	u.RawPath = ""
+	return u, nil
+}
+
+func validateKeyPart(name, v string) error {
+	if v == "" {
+		return fmt.Errorf("%s is required", name)
+	}
+	if strings.Contains(v, ".") || hasSpaceOrControl(v) {
+		return fmt.Errorf("%s must not contain '.', whitespace, or control characters", name)
+	}
+	return nil
+}
+
+func hasSpaceOrControl(s string) bool {
+	for _, r := range s {
+		if unicode.IsSpace(r) || unicode.IsControl(r) {
+			return true
+		}
+	}
+	return false
+}
