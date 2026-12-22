@@ -1,0 +1,39 @@
+{
+  "list": [
+    {
+      "planId": "plan-fixture",
+      "userId": "user-fixture",
+      "clientName": "kubuddy-sdk-go",
+      "description": "scale deployment",
+      "steps": [
+        {
+          "stepId": "step-fixture",
+          "toolName": "patch_k8s",
+          "description": "patch deployment",
+          "args": {},
+          "beforeObj": "",
+          "afterObj": "",
+          "clusterId": "cluster-fixture",
+          "namespace": "default",
+          "resource": "deployments",
+          "dangerLevel": "MEDIUM",
+          "approved": false,
+          "status": "CREATED",
+          "dryRunStatusCode": 200,
+          "dryRunRespBody": "{}",
+          "dryRunUnsupported": false,
+          "applyStatusCode": 0,
+          "applyRespBody": "",
+          "errorMessage": ""
+        }
+      ],
+      "status": "PENDING",
+      "dangerLevel": "MEDIUM",
+      "createdAt": "2026-12-20T10:00:00.000+08:00",
+      "expiresAt": "2026-12-20T10:15:00.000+08:00"
+    }
+  ],
+  "pageNum": 1,
+  "pageSize": 20,
+  "total": 1
+}

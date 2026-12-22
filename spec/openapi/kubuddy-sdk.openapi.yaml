@@ -1,0 +1,955 @@
+openapi: 3.0.3
+
+info:
+  title: KuBuddy SDK API (typed surface)
+  version: 0.2.0
+  description: |
+    Typed REST + ops endpoints exposed by the KuBuddy SDKs.
+    Full 185-route catalog lives in spec/rest/routes.json.
+    MCP tool manifest lives in spec/mcp/tools.json.
+    RPC contract (Kitex/Thrift) lives in spec/rpc/kubuddy.thrift.
+    Cross-language behavior conventions: spec/conventions.md.
+
+servers:
+  - url: http://127.0.0.1:9090
+    description: Main port (REST /api/** + MCP /mcp)
+  - url: http://127.0.0.1:19095
+    description: Ops port (audit / health / metrics)
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: clusters
+  - name: cluster-cache
+  - name: change-plans
+  - name: login
+  - name: ops
+
+paths:
+  /api/cluster.kuboard.cn/v4/cluster:
+    get:
+      tags: [clusters]
+      operationId: listClusters
+      summary: 分页查询集群列表
+      parameters:
+        - $ref: '#/components/parameters/pageNum'
+        - $ref: '#/components/parameters/pageSize'
+        - {name: uid, in: query, schema: {type: string}}
+        - {name: name, in: query, schema: {type: string}}
+        - {name: importType, in: query, schema: {type: string}}
+        - {name: importStatus, in: query, schema: {type: string}}
+        - {name: healthStatus, in: query, schema: {type: string}}
+        - {name: startTime, in: query, schema: {type: string}}
+        - {name: endTime, in: query, schema: {type: string}}
+        - {name: sortBy, in: query, schema: {type: string}}
+        - {name: sortOrder, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ClusterPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/cluster.kuboard.cn/v4/cluster/{uid}:
+    get:
+      tags: [clusters]
+      operationId: getCluster
+      summary: 按 uid 查询集群
+      parameters:
+        - $ref: '#/components/parameters/clusterUid'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/Cluster'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/cluster.kuboard.cn/v4/cluster-cache:
+    get:
+      tags: [cluster-cache]
+      operationId: listCachedObjects
+      summary: 分页查询集群缓存里的 K8s 对象
+      parameters:
+        - $ref: '#/components/parameters/pageNum'
+        - $ref: '#/components/parameters/pageSize'
+        - {name: apiGroup, in: query, required: true, schema: {type: string}, description: core 组传空串}
+        - {name: resource, in: query, required: true, schema: {type: string}}
+        - {name: namespaced, in: query, required: true, schema: {type: boolean}}
+        - {name: name, in: query, schema: {type: string}}
+        - {name: clusterId, in: query, schema: {type: string}}
+        - {name: clusterIdNamespaces, in: query, schema: {type: array, items: {type: string}}}
+        - {name: ownerUid1, in: query, schema: {type: string}}
+        - {name: ownerUid2, in: query, schema: {type: string}}
+        - {name: ownerUid3, in: query, schema: {type: string}}
+        - {name: column1, in: query, schema: {type: string}}
+        - {name: column2, in: query, schema: {type: string}}
+        - {name: column3, in: query, schema: {type: string}}
+        - {name: createTimeStart, in: query, schema: {type: string}}
+        - {name: createTimeEnd, in: query, schema: {type: string}}
+        - {name: aliveType, in: query, schema: {type: string, enum: [alive, dead]}}
+        - {name: deleteTimeStart, in: query, schema: {type: string}}
+        - {name: deleteTimeEnd, in: query, schema: {type: string}}
+        - {name: orderBy, in: query, schema: {type: string, enum: [name, creationTime]}}
+        - {name: sortOrder, in: query, schema: {type: string, enum: [asc, desc]}}
+        - {name: abnormalWorkloadFirst, in: query, schema: {type: boolean}}
+        - {name: onlyAbnormal, in: query, schema: {type: boolean}}
+        - {name: labelSelector, in: query, schema: {type: string}}
+        - {name: taintSelector, in: query, schema: {type: string}}
+        - {name: nodeStatus, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/ClusterCacheItemPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/cluster.kuboard.cn/v4/cluster-cache/cache-resources:
+    get:
+      tags: [cluster-cache]
+      operationId: listCachedResources
+      summary: 集群缓存已配置资源列表
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: {$ref: '#/components/schemas/CachedResourceConfig'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/cluster.kuboard.cn/v4/cluster-cache/cache-status:
+    get:
+      tags: [cluster-cache]
+      operationId: clusterCacheStatus
+      summary: 集群缓存同步状态
+      parameters:
+        - {name: apiGroup, in: query, required: true, schema: {type: string}}
+        - {name: resource, in: query, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/CacheStatus'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/cluster.kuboard.cn/v4/cluster-cache/node-summary:
+    get:
+      tags: [cluster-cache]
+      operationId: nodeSummary
+      summary: 节点聚合摘要
+      parameters:
+        - {name: clusterId, in: query, required: true, schema: {type: string}}
+        - {name: includeNodes, in: query, schema: {type: boolean, default: false}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/NodeSummary'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count:
+    get:
+      tags: [cluster-cache]
+      operationId: cacheDataCount
+      summary: 集群缓存行数统计
+      parameters:
+        - {name: clusterId, in: query, required: true, schema: {type: string}}
+        - {name: namespace, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: {$ref: '#/components/schemas/CacheDataCount'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/cluster.kuboard.cn/v4/cluster-cache/search:
+    get:
+      tags: [cluster-cache]
+      operationId: search
+      summary: 全局搜索 K8s 对象（名称关键字）
+      parameters:
+        - {name: keyword, in: query, required: true, schema: {type: string}}
+        - {name: clusterIds, in: query, schema: {type: array, items: {type: string}}}
+        - {name: clusterIdNamespaces, in: query, schema: {type: array, items: {type: string}}}
+        - {name: apiGroups, in: query, schema: {type: array, items: {type: string}}}
+        - {name: resources, in: query, schema: {type: array, items: {type: string}}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 20, default: 5}}
+        - {name: globalLimit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 30}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/SearchResult'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/cluster.kuboard.cn/v4/cluster-cache/select-cluster:
+    get:
+      tags: [cluster-cache]
+      operationId: selectClusters
+      summary: 集群选择器（按权限 / 就绪态过滤）
+      parameters:
+        - {name: authScopeType, in: query, schema: {type: string, enum: [kuboard, cluster, namespace]}}
+        - {name: authApiGroup, in: query, schema: {type: string}}
+        - {name: authResource, in: query, schema: {type: string}}
+        - {name: authVerb, in: query, schema: {type: string, enum: [get, list, create, update, delete]}}
+        - {name: readyStatusOnly, in: query, schema: {type: boolean}}
+        - {name: includeAllImportStatus, in: query, schema: {type: boolean}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: {$ref: '#/components/schemas/SelectClusterItem'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/cluster.kuboard.cn/v4/cluster-cache/select-namespace:
+    get:
+      tags: [cluster-cache]
+      operationId: selectNamespaces
+      summary: 命名空间选择器
+      parameters:
+        - {name: clusterId, in: query, required: true, schema: {type: string}}
+        - {name: authApiGroup, in: query, schema: {type: string}}
+        - {name: authResource, in: query, schema: {type: string}}
+        - {name: authVerb, in: query, schema: {type: string, enum: [get, list, create, update, delete]}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: {$ref: '#/components/schemas/SelectNamespaceItem'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/mcp.kuboard.cn/v4/change-plans:
+    get:
+      tags: [change-plans]
+      operationId: listChangePlans
+      summary: 分页查询变更计划（无信封）
+      parameters:
+        - $ref: '#/components/parameters/planPageNum'
+        - $ref: '#/components/parameters/planPageSize'
+        - {name: status, in: query, schema: {type: string}}
+        - {name: planId, in: query, schema: {type: string}}
+        - {name: clientName, in: query, schema: {type: string}}
+        - {name: taskId, in: query, schema: {type: string}}
+        - {name: clusterId, in: query, schema: {type: string}}
+        - {name: namespace, in: query, schema: {type: string}}
+        - {name: dangerLevel, in: query, schema: {type: string}}
+        - {name: keyword, in: query, schema: {type: string}}
+        - {name: expiresWithinMinutes, in: query, schema: {type: integer}}
+        - {name: sortBy, in: query, schema: {type: string}}
+        - {name: sortOrder, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChangePlanPage'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/mcp.kuboard.cn/v4/change-plans/{planId}:
+    get:
+      tags: [change-plans]
+      operationId: getChangePlan
+      summary: 变更计划详情（成功返回 {success:true,plan}；失败 200 + {success:false,message}）
+      parameters:
+        - $ref: '#/components/parameters/planId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChangePlanDetailResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    delete:
+      tags: [change-plans]
+      operationId: deleteChangePlan
+      summary: 删除已过期 / 未执行的变更计划（需人类 JWT）
+      parameters:
+        - $ref: '#/components/parameters/planId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChangePlanOperationResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/mcp.kuboard.cn/v4/change-plans/{planId}/approve:
+    post:
+      tags: [change-plans]
+      operationId: approveChangePlan
+      summary: 审批变更计划（需人类 JWT）
+      parameters:
+        - $ref: '#/components/parameters/planId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                stepIds:
+                  type: array
+                  items: {type: string}
+                  description: 为空或省略表示全量审批
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChangePlanOperationResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/mcp.kuboard.cn/v4/change-plans/{planId}/reject:
+    post:
+      tags: [change-plans]
+      operationId: rejectChangePlan
+      summary: 拒绝变更计划（需人类 JWT）
+      parameters:
+        - $ref: '#/components/parameters/planId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChangePlanOperationResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/mcp.kuboard.cn/v4/change-plans/{planId}/rollback:
+    post:
+      tags: [change-plans]
+      operationId: rollbackChangePlan
+      summary: 回滚变更计划（需人类 JWT）
+      parameters:
+        - $ref: '#/components/parameters/planId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChangePlanOperationResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/login.kuboard.cn/v4/login:
+    post:
+      tags: [login]
+      operationId: login
+      summary: 人类账号登录（匿名；password 需 Base64 编码）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data: {$ref: '#/components/schemas/LoginResult'}
+        '500':
+          description: 口令错误 / 参数错误（上游契约返回 500 信封）
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Envelope'}
+
+  /audit/events:
+    servers:
+      - url: http://127.0.0.1:19095
+        description: Ops port
+    get:
+      tags: [ops]
+      operationId: listAuditEvents
+      summary: 审计事件游标翻页（跨月分表）
+      parameters:
+        - {name: startTime, in: query, required: true, schema: {type: string}, description: RFC3339 / RFC3339Nano / yyyy-MM-dd}
+        - {name: endTime, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 1000, default: 100}}
+        - {name: cursor, in: query, schema: {type: string}, description: 不透明游标，原样回传}
+        - {name: userId, in: query, schema: {type: string}}
+        - {name: clientKind, in: query, schema: {type: string}}
+        - {name: clientName, in: query, schema: {type: string}}
+        - {name: accessKeyId, in: query, schema: {type: string}}
+        - {name: clusterId, in: query, schema: {type: string}}
+        - {name: namespace, in: query, schema: {type: string}}
+        - {name: verb, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuditPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /healthz:
+    servers:
+      - url: http://127.0.0.1:19095
+        description: Ops port
+    get:
+      tags: [ops]
+      operationId: healthz
+      summary: 存活探针（匿名）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+
+  /readyz:
+    servers:
+      - url: http://127.0.0.1:19095
+        description: Ops port
+    get:
+      tags: [ops]
+      operationId: readyz
+      summary: 就绪探针（匿名；依赖不可用返回 503）
+      security: []
+      responses:
+        '200':
+          description: Ready
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+        '503':
+          description: Not ready
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+
+  /metrics:
+    servers:
+      - url: http://127.0.0.1:19095
+        description: Ops port
+    get:
+      tags: [ops]
+      operationId: metrics
+      summary: Prometheus 文本指标（匿名）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema: {type: string}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: '<AK>.<SK> or JWT'
+      description: 机器凭据 <AK>.<SK>（REST 需 AUTH_ACCEPT_ACCESS_KEY=1 且只读）或人类 JWT
+
+  parameters:
+    pageNum: {name: pageNum, in: query, schema: {type: integer, minimum: 1}}
+    pageSize: {name: pageSize, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+    planPageNum: {name: pageNum, in: query, required: true, schema: {type: integer, minimum: 1, default: 1}}
+    planPageSize: {name: pageSize, in: query, required: true, schema: {type: integer, minimum: 1, default: 20}}
+    clusterUid: {name: uid, in: path, required: true, schema: {type: string}}
+    planId: {name: planId, in: path, required: true, schema: {type: string}}
+
+  responses:
+    BadRequest:
+      description: 请求参数错误（信封或 ProblemDetail）
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Envelope'}
+    Unauthorized:
+      description: 未认证
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Envelope'}
+    Forbidden:
+      description: 无权限
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Envelope'}
+    NotFound:
+      description: 不存在
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ProblemDetail'}
+
+  schemas:
+    Envelope:
+      type: object
+      required: [code, timestamp]
+      additionalProperties: true
+      properties:
+        code: {type: integer, example: 200}
+        message: {type: string}
+        exception: {type: string}
+        data: {}
+        timestamp: {type: string, example: '2026-12-20T10:00:00.000+08:00'}
+        warnings: {type: array, items: {type: string}}
+
+    ProblemDetail:
+      type: object
+      additionalProperties: true
+      properties:
+        type: {type: string}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        instance: {type: string}
+
+    K8sVersion:
+      type: object
+      additionalProperties: true
+      properties:
+        major: {type: string}
+        minor: {type: string}
+        gitVersion: {type: string}
+        gitCommit: {type: string}
+        gitTreeState: {type: string}
+        buildDate: {type: string}
+        goVersion: {type: string}
+        compiler: {type: string}
+        platform: {type: string}
+
+    Cluster:
+      type: object
+      additionalProperties: true
+      properties:
+        metadata:
+          type: object
+          additionalProperties: true
+          properties:
+            name: {type: string}
+            uid: {type: string}
+            resourceVersion: {type: string}
+            createTime: {type: string}
+            updateTime: {type: string}
+        spec:
+          type: object
+          additionalProperties: true
+          properties:
+            description: {type: string}
+            importType: {type: string}
+            apiServerUrl: {type: string}
+            apiServerSkipVerifyHostname: {type: boolean}
+            proxyUrl: {type: string}
+            timeZone: {type: string}
+            serviceNodePortRange: {type: string}
+        status:
+          type: object
+          additionalProperties: true
+          properties:
+            status: {type: string}
+            importStatus: {type: string}
+            k8sVersion: {$ref: '#/components/schemas/K8sVersion'}
+            cacheLastUpdateTime: {type: string}
+            healthStatusReason: {type: string}
+            healthStatusLastCheckTime: {type: string}
+            cachedRowsTotal: {type: integer, format: int64}
+            staleThresholdMinutes: {type: integer, format: int32}
+            synchronizeStatus: {type: array, items: {type: object, additionalProperties: true}}
+            importFailureInfo: {type: object, additionalProperties: true}
+        kind: {type: string}
+        apiVersion: {type: string}
+
+    ClusterPage:
+      type: object
+      required: [list, pageNum, pageSize, total]
+      properties:
+        list: {type: array, items: {$ref: '#/components/schemas/Cluster'}}
+        pageNum: {type: integer, format: int64}
+        pageSize: {type: integer, format: int64}
+        total: {type: integer, format: int64}
+
+    ClusterCacheItem:
+      type: object
+      additionalProperties: true
+      properties:
+        id: {type: string}
+        clusterId: {type: string}
+        clusterName: {type: string}
+        data: {type: object, additionalProperties: true, description: K8s 对象本体}
+        deleteTime: {type: string, nullable: true}
+        healthValue: {type: integer, format: int32}
+
+    ClusterCacheItemPage:
+      type: object
+      required: [list, pageNum, pageSize, total]
+      properties:
+        list: {type: array, items: {$ref: '#/components/schemas/ClusterCacheItem'}}
+        pageNum: {type: integer, format: int64}
+        pageSize: {type: integer, format: int64}
+        total: {type: integer, format: int64}
+
+    CachedResourceConfig:
+      type: object
+      additionalProperties: true
+      properties:
+        apiGroup: {type: string}
+        resource: {type: string}
+        syncType: {type: string, enum: [watch, polling, nocache]}
+
+    CacheStatus:
+      type: object
+      additionalProperties: true
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/CacheStatusItem'}}
+        type: {type: string}
+        pollingIntervalInMinutes: {type: integer, format: int32}
+        cachedRowsUpdatedAt: {type: string}
+        staleThresholdMinutes: {type: integer, format: int32}
+
+    CacheStatusItem:
+      type: object
+      additionalProperties: true
+      properties:
+        id: {type: string}
+        clusterId: {type: string}
+        k8sApiGroup: {type: string}
+        k8sApiVersion: {type: string}
+        k8sKind: {type: string}
+        k8sResourceName: {type: string}
+        k8sResourceVersion: {type: string}
+        objectCount: {type: integer, format: int64}
+        fullSyncStatus: {type: string}
+        incrementalSyncStatus: {type: string}
+        healthStatus: {type: string}
+        cachedRows: {type: integer, format: int64}
+        stale: {type: boolean}
+
+    NodeSummary:
+      type: object
+      additionalProperties: true
+      required: [cached, summary]
+      properties:
+        cached: {type: boolean}
+        summary: {$ref: '#/components/schemas/NodeSummaryTotals'}
+        nodes:
+          type: array
+          items: {$ref: '#/components/schemas/NodeSummaryNode'}
+          description: includeNodes=true 时出现（无节点为空数组）；否则字段缺席
+        nodePoolGroupId: {type: string}
+        nodePoolGroupName: {type: string}
+
+    NodeSummaryTotals:
+      type: object
+      additionalProperties: true
+      properties:
+        nodeCount: {type: integer, format: int64}
+        readyCount: {type: integer, format: int64}
+        cordonedCount: {type: integer, format: int64}
+        allocatableCpuMilli: {type: integer, format: int64}
+        allocatableMemoryByte: {type: integer, format: int64}
+        allocatablePods: {type: integer, format: int64}
+
+    NodeSummaryNode:
+      type: object
+      additionalProperties: true
+      properties:
+        name: {type: string}
+        roleLabels: {type: object, additionalProperties: {type: string}}
+        taints: {type: array, items: {type: object, additionalProperties: true}}
+        unschedulable: {type: boolean}
+        ready: {type: boolean}
+        cordoned: {type: boolean}
+        allocatableCpuMilli: {type: integer, format: int64}
+        allocatableMemoryByte: {type: integer, format: int64}
+        allocatablePods: {type: integer, format: int64}
+        internalIp: {type: string, nullable: true}
+        instanceType: {type: string, nullable: true}
+        creationTimestamp: {type: string, nullable: true}
+        deletionTimestamp: {type: string, nullable: true}
+        poolId: {type: string, nullable: true}
+        poolName: {type: string, nullable: true}
+
+    CacheDataCount:
+      type: object
+      additionalProperties: true
+      properties:
+        apiGroup: {type: string}
+        resource: {type: string}
+        count: {type: integer, format: int64}
+
+    SearchResult:
+      type: object
+      additionalProperties: true
+      properties:
+        groups: {type: array, items: {$ref: '#/components/schemas/SearchGroup'}}
+        searchedTypes: {type: integer}
+        truncated: {type: boolean}
+        tookMs: {type: integer, format: int64}
+
+    SearchGroup:
+      type: object
+      additionalProperties: true
+      properties:
+        apiGroup: {type: string}
+        resource: {type: string}
+        kind: {type: string}
+        namespaced: {type: boolean}
+        total: {type: integer, format: int64}
+        hits: {type: array, items: {$ref: '#/components/schemas/SearchHit'}}
+
+    SearchHit:
+      type: object
+      additionalProperties: true
+      properties:
+        clusterId: {type: string}
+        clusterName: {type: string}
+        apiGroup: {type: string}
+        resource: {type: string}
+        kind: {type: string}
+        apiVersion: {type: string}
+        namespaced: {type: boolean}
+        namespace: {type: string}
+        name: {type: string}
+        uid: {type: string}
+        healthValue: {type: integer, format: int32}
+        createTime: {type: string, nullable: true}
+
+    SelectClusterItem:
+      type: object
+      additionalProperties: true
+      properties:
+        id: {type: string}
+        name: {type: string}
+        version: {type: string}
+        timeZone: {type: string}
+        importStatus: {type: string}
+        healthStatus: {type: string}
+        healthStatusReason: {type: string}
+        healthStatusLastCheckTime: {type: string}
+
+    SelectNamespaceItem:
+      type: object
+      additionalProperties: true
+      properties:
+        name: {type: string}
+
+    ChangePlanStep:
+      type: object
+      additionalProperties: true
+      properties:
+        stepId: {type: string}
+        toolName: {type: string}
+        description: {type: string}
+        args: {type: object, additionalProperties: true}
+        beforeObj: {type: string}
+        afterObj: {type: string}
+        clusterId: {type: string}
+        namespace: {type: string}
+        resource: {type: string}
+        dangerLevel: {type: string}
+        approved: {type: boolean}
+        status: {type: string}
+        dryRunStatusCode: {type: integer, format: int32}
+        dryRunRespBody: {type: string}
+        dryRunUnsupported: {type: boolean}
+        applyStatusCode: {type: integer, format: int32}
+        applyRespBody: {type: string}
+        errorMessage: {type: string}
+
+    ChangePlan:
+      type: object
+      additionalProperties: true
+      properties:
+        planId: {type: string}
+        userId: {type: string}
+        clientName: {type: string}
+        description: {type: string}
+        steps: {type: array, items: {$ref: '#/components/schemas/ChangePlanStep'}}
+        status: {type: string, enum: [CREATED, PENDING, APPROVED, REJECTED, APPLIED, PARTIAL_APPLIED, EXPIRED, DELETED]}
+        dangerLevel: {type: string}
+        createdAt: {type: string}
+        expiresAt: {type: string, nullable: true}
+        approvedAt: {type: string, nullable: true}
+        approvalToken: {type: string, description: 仅详情 / 审批响应返回}
+
+    ChangePlanPage:
+      type: object
+      required: [list, pageNum, pageSize, total]
+      properties:
+        list: {type: array, items: {$ref: '#/components/schemas/ChangePlan'}}
+        pageNum: {type: integer}
+        pageSize: {type: integer}
+        total: {type: integer, format: int64}
+
+    ChangePlanDetailResponse:
+      type: object
+      required: [success]
+      properties:
+        success: {type: boolean}
+        plan: {$ref: '#/components/schemas/ChangePlan'}
+        message: {type: string, description: success=false 时的错误文案}
+
+    ChangePlanOperationResponse:
+      type: object
+      required: [success]
+      properties:
+        success: {type: boolean}
+        planId: {type: string}
+        approvalToken: {type: string}
+        status: {type: string}
+        plan: {$ref: '#/components/schemas/ChangePlan'}
+        message: {type: string}
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: {type: string}
+        password: {type: string, description: Base64(明文口令)}
+        userSource: {type: string, default: dao}
+        totpCode: {type: string}
+
+    LoginResult:
+      type: object
+      additionalProperties: true
+      properties:
+        accessToken: {type: string}
+        tokenId: {type: string}
+        mfaRequired: {type: boolean}
+        mfaBindRequired: {type: boolean}
+        mfaRecoveryCodesRemaining: {type: integer}
+        mfaVerified: {type: boolean}
+
+    AuditEvent:
+      type: object
+      additionalProperties: true
+      properties:
+        eventId: {type: string}
+        id: {type: string}
+        requestId: {type: string}
+        reqTime: {type: string}
+        respTime: {type: string}
+        duration: {type: integer, format: int64}
+        status: {type: integer}
+        method: {type: string}
+        verb: {type: string}
+        scopeType: {type: string}
+        apiGroup: {type: string}
+        resource: {type: string}
+        clusterId: {type: string}
+        namespace: {type: string}
+        instance: {type: string}
+        uid: {type: string}
+        userId: {type: string}
+        userName: {type: string}
+        userSource: {type: string}
+        remoteIp: {type: string}
+        userAgent: {type: string}
+        requestUri: {type: string}
+        clientKind: {type: string}
+        clientName: {type: string}
+        clientVersion: {type: string}
+        sessionId: {type: string}
+        accessKeyId: {type: string}
+        planId: {type: string}
+        planStepId: {type: string}
+
+    AuditPage:
+      type: object
+      required: [items, hasMore]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AuditEvent'}}
+        nextCursor: {type: string}
+        hasMore: {type: boolean}
+        startTime: {type: string}
+        endTime: {type: string}
+
+    Health:
+      type: object
+      additionalProperties: true
+      required: [status]
+      properties:
+        status: {type: string, enum: [ok, ready, not_ready]}
+        checks: {type: object, additionalProperties: {type: string}}

@@ -1,0 +1,8 @@
+{
+  "code": 200,
+  "data": {
+    "name": "prod",
+    "uid": "cluster-fixture"
+  },
+  "timestamp": "2026-12-20T10:00:00.000+08:00"
+}

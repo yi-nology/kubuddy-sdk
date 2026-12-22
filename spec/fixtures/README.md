@@ -1,0 +1,20 @@
+# 跨语言测试向量（fixtures）
+
+这些文件是各语言 SDK 的一致性测试素材；Go SDK 已通过 `go/kubuddy_test.go` 与
+`go/kubuddy_extra_test.go`（`TestSpecFixtures`）以及 `go/mcp/mcp_extra_test.go`（`TestSpecFixtureSSE`）
+读取并断言。
+
+| 文件 | 用途 |
+| --- | --- |
+| `envelope_success.json` | KuboardResponse 成功信封（`code=200`） |
+| `envelope_error_forbidden.json` | 403 错误信封（`message/exception/code/data.required`） |
+| `problem_detail_not_found.json` | RFC 7807 ProblemDetail（404，`detail` 文案） |
+| `change_plan_list.json` | 变更计划列表原始响应（无信封 Page 壳） |
+| `change_plan_detail.json` | 变更计划详情 `{success:true,plan}`（含 `approvalToken`） |
+| `change_plan_operation_error.json` | 变更计划业务失败 `{success:false,message}` |
+| `audit_events_page.json` | 19095 审计事件游标页（`items/nextCursor/hasMore`） |
+| `healthz.json` | 存活探针 |
+| `readyz_not_ready.json` | 就绪探针 503 报告 |
+| `mcp_sse_tools_list.sse` | MCP `tools/list` 单帧 SSE 响应（`data:` 行） |
+
+约定：断言时对固定字段做精确比较；错误分类按 `spec/conventions.md` 第 4 节映射。

@@ -1,0 +1,7 @@
+{
+  "status": "not_ready",
+  "checks": {
+    "database": "down",
+    "redis": "ok"
+  }
+}

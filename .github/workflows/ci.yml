@@ -6,7 +6,7 @@ on:
     branches:
       - main
     tags:
-      - 'v*.*.*'
+      - 'go/v*.*.*'
 
 permissions:
   contents: read
@@ -19,18 +19,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Check
+  go:
+    name: Go
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: go
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: go/go.mod
           cache: true
+          cache-dependency-path: go/go.sum
 
       - name: Install golangci-lint
         run: |
@@ -58,3 +62,12 @@ jobs:
 
       - name: Lint
         run: golangci-lint run --timeout 5m
+
+  spec:
+    name: Spec
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate spec artifacts
+        run: python3 tools/check-spec.py

@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "eventId": "event-fixture",
+      "id": "1",
+      "requestId": "rid-fixture",
+      "reqTime": "2026-12-01T00:00:00Z",
+      "respTime": "2026-12-01T00:00:00.010Z",
+      "duration": 10,
+      "status": 200,
+      "method": "GET",
+      "verb": "list",
+      "scopeType": "kubuddy",
+      "apiGroup": "cluster.kuboard.cn",
+      "resource": "cluster",
+      "clusterId": "cluster-fixture",
+      "userId": "user-fixture",
+      "userName": "admin",
+      "clientKind": "rest",
+      "accessKeyId": "ak-fixture"
+    }
+  ],
+  "nextCursor": "cursor-fixture",
+  "hasMore": true,
+  "startTime": "2026-12-01T00:00:00.000+08:00",
+  "endTime": "2026-12-02T00:00:00.000+08:00"
+}

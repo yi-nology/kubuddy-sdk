@@ -1,0 +1,4 @@
+id:sess-fixture
+event:message
+data:{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"list_clusters","description":"list clusters","inputSchema":{"type":"object","properties":{}}}]}}
+

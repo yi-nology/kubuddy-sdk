@@ -1,0 +1,216 @@
+# KuBuddy Go SDK
+
+模块路径：`github.com/yi-nology/kubuddy-sdk/go`（tag 前缀 `go/vX.Y.Z`）。
+本包是 [kubuddy-sdk](../README.md) 多语言仓的 Go 实现；共享契约在 [`../spec/`](../spec/README.md)。
+
+## 安装
+
+```bash
+go get github.com/yi-nology/kubuddy-sdk/go@v0.2.0
+```
+
+要求 Go ≥ `go.mod` 的 go 指令（当前 1.26.0）。根包 `kubuddy` 与 `mcp` 包只依赖标准库与
+零三方依赖的 `github.com/oekit/pkg`；只有 `rpc` 包引入 Kitex / oekit NNS 依赖
+（版本与 kubuddy-service 对齐）。
+
+## 三个对接面 + 运维面
+
+| 包 | 导入路径 | 对接面 | 鉴权 |
+| --- | --- | --- | --- |
+| `kubuddy` | `github.com/yi-nology/kubuddy-sdk/go` | REST 主端口（9090）`/api/**`、`/k8s-api/**` | `<AK>.<SK>` 只读（需服务端 `AUTH_ACCEPT_ACCESS_KEY=1`）或人类 JWT |
+| `mcp` | `github.com/yi-nology/kubuddy-sdk/go/mcp` | MCP `POST /mcp`（同 9090） | 只认 `<AK>.<SK>`（JWT 一律 401） |
+| `rpc` | `github.com/yi-nology/kubuddy-sdk/go/rpc` | Kitex 只读 RPC（9091，NNS 发现名 `kubuddy-rpc`） | metadata `x-kubuddy-access-key` = `<AK>.<SK>` |
+| `kubuddy`（Ops） | 同上（`WithOpsBaseURL`） | 19095 `/audit/events` `/healthz` `/readyz` `/metrics` | 审计同 Bearer；探针 / 指标匿名 |
+
+已封装的类型化能力：
+- 集群：`ListClusters` / `GetCluster`；选择器 `SelectClusters` / `SelectNamespaces`
+- 集群缓存：`ListCachedObjects` / `ListCachedResources` / `ClusterCacheStatus` /
+  `NodeSummary` / `CacheDataCount` / `Search`
+- 变更计划：`ListChangePlans` / `GetChangePlan` / `ApproveChangePlan` / `RejectChangePlan` /
+  `RollbackChangePlan` / `DeleteChangePlan`
+- 登录：`Login`（Base64 口令换 JWT，匿名端点不发已配置机器凭据）
+- 运维：`ListAuditEvents` / `IterAuditEvents` / `Health` / `Ready` / `Metrics`
+- MCP：`Initialize` / `ListTools` / `CallTool` / `CallToolJSON` / `Ping`
+- RPC：5 个只读方法（类型别名 re-export）
+- 其余 185 条路由可用 `Do` / `DoOps` / `DoEnvelope` 直调。
+
+## REST 快速开始
+
+```go
+import "github.com/yi-nology/kubuddy-sdk/go"
+
+cli, err := kubuddy.NewClient(
+    kubuddy.WithBaseURL("http://kubuddy.kuboard.svc:9090"),
+    kubuddy.WithAccessKey(os.Getenv("KUBUDDY_AK"), os.Getenv("KUBUDDY_SK")),
+    kubuddy.WithOpsBaseURL("http://kubuddy.kuboard.svc:19095"),
+)
+if err != nil {
+    return err
+}
+ctx := kubuddy.WithRequestID(ctx, "req-123") // 可选：请求带 Kb-Request-Id，服务端原样回显
+
+page, err := cli.ListClusters(ctx, kubuddy.ClusterListQuery{PageNum: 1, PageSize: 50, HealthStatus: "ready"})
+cl, err := cli.GetCluster(ctx, uid)
+objects, err := cli.ListCachedObjects(ctx, kubuddy.ClusterCacheQuery{
+    APIGroup: "apps", Resource: "deployments", Namespaced: true, ClusterID: uid, PageNum: 1, PageSize: 50,
+})
+```
+
+### 客户端选项
+
+| 选项 | 说明 |
+| --- | --- |
+| `WithBaseURL` / `WithOpsBaseURL` | 主端口 / 19095 地址；经 oekit `httpjson.NormalizeBaseURL` 规范化（可省 `http://`、去尾斜杠） |
+| `WithAccessKey(ak, sk)` | 机器凭据 `<AK>.<SK>`；与 `WithToken` 互斥 |
+| `WithToken(jwt)` | 人类会话 JWT |
+| `WithHTTPClient` / `WithTimeout` | 自定义 `*http.Client` / 单请求超时（默认 30s） |
+| `WithUserAgent` | 默认 `kubuddy-sdk-go/0.2.0` |
+| `WithHeader(k, v)` / `WithHeaderInjector(fn)` | 静态附加头 / 每请求动态头（traceparent、动态凭据；本 SDK 不引入 OTel 依赖） |
+| `WithRetry(max, base)` / `WithRetryJitter(0~1)` | 只读请求重试次数与退避（默认 2 次 / 200ms / 20% 单边向上抖动 / 上限 5s） |
+| `WithMaxResponseBytes(n)` | 响应体上限（默认 64 MiB；超限返回 `ErrResponseTooLarge`） |
+| `WithRequestID(ctx, id)` | 透传 `Kb-Request-Id` 并回显到 `Response.RequestID` / `APIError.RequestID` |
+
+### 鉴权口径
+
+- `WithAccessKey(ak, sk)` → `Authorization: Bearer <AK>.<SK>`。服务端需显式开启
+  `AUTH_ACCEPT_ACCESS_KEY=1`，且**只放行 GET/HEAD** 与 `/api/**`（登录域除外）、`/k8s-api/**`；
+  RBAC 照常生效。写操作（含变更计划审批）需人类 JWT（`WithToken`）或走 MCP 审批流。
+- `WithToken(jwt)` 与 `WithAccessKey` 互斥；都不设时可调匿名端点。
+- `Login` 发出的请求不会携带已配置的 AK.SK 头。
+
+### 错误模型
+
+HTTP 非 2xx 或信封 `code != 200` 返回 `*kubuddy.APIError`；HTTP 200 但 `success=false`
+（变更计划）返回 `*kubuddy.OperationError`。`*APIError.Unwrap` 映射哨兵错误：
+
+```go
+var apiErr *kubuddy.APIError
+if errors.As(err, &apiErr) {
+    log.Printf("http=%d code=%d msg=%s requestID=%s",
+        apiErr.StatusCode, apiErr.Code, apiErr.Message, apiErr.RequestID)
+}
+switch {
+case errors.Is(err, kubuddy.ErrUnauthorized):
+case errors.Is(err, kubuddy.ErrForbidden):
+case errors.Is(err, kubuddy.ErrNotFound):
+case errors.Is(err, kubuddy.ErrBadRequest):
+case errors.Is(err, kubuddy.ErrRateLimited):
+case errors.Is(err, kubuddy.ErrServer):
+case errors.Is(err, kubuddy.ErrOperationFailed):
+case errors.Is(err, kubuddy.ErrResponseTooLarge):
+}
+```
+
+兼容错误体：KuboardResponse 信封、RFC 7807 ProblemDetail、变更计划 `{error,reason}` /
+`{success:false,message}`、JSON-RPC `error.message`、纯文本（按 rune 截断 512 字符）。
+`APIError.BizError()` 可转换为 `oekit/pkg/errors.BizError`（`BizCode`=`Code`、`HTTPCode`=`StatusCode`）。
+`APIError.RawBody` 保留原始响应体（排障用，可能含敏感信息，勿直接落日志）。
+
+### 重试与传输（oekit 集成）
+
+- 传输层：`oekit/pkg/httpjson.DoRaw`（ctx 感知构造请求、响应头快照、限容读体、排空复用连接）。
+- 重试：只对 **GET/HEAD/OPTIONS**，默认 2 次；指数退避（200ms 起、上限 5s）+ 单边向上抖动
+  （`oekit/pkg/mathx.Unstable`）+ `Retry-After` 采信（`httpjson.ParseRetryAfter`/`SelectRetryDelay`，
+  支持秒数与 HTTP-date、超过 5 分钟不直接采信）；等待用 `oekit/pkg/timex.SleepContext`。
+  **POST/PUT/PATCH/DELETE 永不自动重试。**
+- 响应体上限默认 64 MiB，超限 fail-closed 报 `ErrResponseTooLarge`，不把半截报文交给解码层。
+- base URL 规范化与文本截断分别用 `httpjson.NormalizeBaseURL` / `stringx.TruncEllipsis`。
+
+## 变更计划（REST）
+
+```go
+plans, err := cli.ListChangePlans(ctx, kubuddy.ChangePlanQuery{
+    Status: kubuddy.ChangePlanStatusPending, PageNum: 1, PageSize: 20,
+})
+plan, err := cli.GetChangePlan(ctx, planID)                // 详情比列表多 approvalToken
+op, err := cli.ApproveChangePlan(ctx, planID, stepIDs...)  // stepIDs 为空 = 全量审批
+_, err = cli.RejectChangePlan(ctx, planID, "too risky")
+_, err = cli.RollbackChangePlan(ctx, planID)
+_, err = cli.DeleteChangePlan(ctx, planID)
+```
+
+变更计划端点**不走 KuboardResponse 信封**（列表 `{list,...}`、详情/审批 `{success:true,plan}`、
+失败 `{success:false,message}`、未认证 401 `{error,reason}`）；SDK 已按端点正确解码。
+审批 / 拒绝 / 回滚 / 删除在 REST 面需要人类 JWT（`WithToken`）；机器身份请走 MCP 变更计划工具流
+（`create_plan → append_step_to_plan → finalize_plan → 用户审批 → apply_plan`）。
+
+## 审计事件与探针（19095）
+
+```go
+err = cli.IterAuditEvents(ctx, kubuddy.AuditQuery{
+    StartTime: "2026-12-01T00:00:00Z", EndTime: "2026-12-02T00:00:00Z", ClusterID: uid, Limit: 500,
+}, func(ev kubuddy.AuditEvent) error {
+    return sink.Upsert(ev.EventID, ev) // eventId 跨月唯一，幂等入库
+})
+h, err := cli.Health(ctx)
+r, err := cli.Ready(ctx)   // 依赖不可用返回 *APIError(503)，RawBody 为 {status,checks}
+m, err := cli.Metrics(ctx)
+```
+
+`StartTime` 必填（RFC3339 / RFC3339Nano / `2006-01-02`）。翻页期间 `StartTime`/`EndTime`/过滤条件
+必须保持不变；`IterAuditEvents` 只更新 `Cursor`，对「游标不前进 / hasMore 但无游标」报错防死循环。
+
+## MCP 客户端（`mcp` 包）
+
+```go
+import "github.com/yi-nology/kubuddy-sdk/go/mcp"
+
+mcpCli, err := mcp.NewClient(
+    mcp.WithBaseURL("http://kubuddy.kuboard.svc:9090"),
+    mcp.WithAccessKey(ak, sk),
+    mcp.WithClientInfo("my-service", "1.2.3"), // 写入变更计划 client_name 与审计
+    mcp.WithTimeout(2*time.Minute),            // 阻塞型工具（等待审批等）放大超时
+)
+tools, err := mcpCli.ListTools(ctx)
+var out map[string]any
+err = mcpCli.CallToolJSON(ctx, "list_clusters", map[string]any{}, &out)
+```
+
+- 首次调用自动 `initialize`（JSON 响应 + `Mcp-Session-Id` 头）与 `notifications/initialized`；其余方法
+  走 SSE 帧响应（`data:<json>`）。会话过期（404 `Session not found`）自动重建并**重试一次**。
+- 鉴权只认 `<AK>.<SK>`（JWT 一律 401）。`tools/list` 是逐用户裁剪子集；全量清单见
+  [`../spec/mcp/tools.json`](../spec/mcp/tools.json)。
+- `CallTool` 返回 `*CallToolResult`（`IsError` 为工具级错误）；`CallToolJSON` 自动把 text content
+  解 JSON 到 `out`，`IsError=true` 时返回 `*mcp.ToolError`。协议 / 传输错误为 `*mcp.RPCError` 或
+  `*mcp.HTTPError`（哨兵 `ErrUnauthorized` / `ErrForbidden` / `ErrSessionNotFound` / `ErrResponseTooLarge`）。
+- 传输同样经 `oekit/pkg/httpjson.DoRaw`（`WithMaxResponseBytes` 默认 64 MiB）。
+- 未复用 `oekit/pkg/sse.FrameReader`：其单行上限 1 MiB，而 MCP 响应把整帧 JSON 写成单个 `data:` 行
+  （大对象/日志类工具可超 1 MiB）；SDK 内置解析保留 16 MiB 行上限并遵循 SSE 帧语义。
+
+## RPC 客户端（`rpc` 包）
+
+```go
+import "github.com/yi-nology/kubuddy-sdk/go/rpc"
+
+rpcCli, err := rpc.NewClient(rpc.WithNNS(nnsClient), rpc.WithAccessKey(ak, sk))
+pageNum, pageSize := int64(1), int64(20)
+resp, err := rpcCli.ListClusters(ctx, &rpc.ListClustersReq{PageNum: &pageNum, PageSize: &pageSize})
+```
+
+- 只读 5 方法；发现名 `kubuddy-rpc`（NNS 分名注册），直连 `WithFallbackAddr("127.0.0.1:9091")` 仅本地/联调；
+  视图带 `PayloadJson`（REST 原文）；生成类型以别名 re-export，消费方无需引 internal 包。
+- 服务端类型化业务错误走 Kitex biz-status（eKit 桥），调用方 `errors.As` 到 eKit `BizError`。
+- 契约来源与同步步骤见 [`../spec/README.md`](../spec/README.md) 与 `tools/sync-spec.py`。
+
+## 任意路由
+
+```go
+resp, err := cli.Do(ctx, http.MethodGet, "/api/k8s.kuboard.cn/v4/list-nodes", query, nil)
+var out kubuddy.Page[kubuddy.Cluster]
+err = cli.DoEnvelope(ctx, http.MethodGet, kubuddy.PathClusters, query, nil, &out) // 解信封 data
+```
+
+`body` 支持 `nil` / `[]byte` / `string` / `io.Reader` / 可 JSON 序列化值（非上述类型按 JSON 发送并带
+`Content-Type: application/json`）。路径段自行 `url.PathEscape`。`DoOps` 走 19095 端口。
+
+## 测试与门禁
+
+```bash
+cd go
+go test ./... -count=1
+golangci-lint run
+```
+
+测试基于 `httptest` 假服务端，覆盖请求方法/路径/查询/鉴权/请求体/响应解析、SSE 帧、会话重建、错误形态、
+只读重试与 `Retry-After` 退避、响应体上限、新端点与登录契约；并读取
+[`../spec/fixtures`](../spec/fixtures/README.md) 做跨语言一致性断言（单独运行本模块包副本时自动跳过）。

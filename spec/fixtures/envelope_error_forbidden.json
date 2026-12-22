@@ -1,0 +1,14 @@
+{
+  "message": "你的账号没有执行此操作的权限",
+  "exception": "ForbiddenException",
+  "code": 403,
+  "data": {
+    "required": {
+      "scopeType": "kubuddy",
+      "apiGroup": "cluster.kuboard.cn",
+      "resource": "cluster",
+      "verb": "get"
+    }
+  },
+  "timestamp": "2026-12-20T10:00:00.000+08:00"
+}

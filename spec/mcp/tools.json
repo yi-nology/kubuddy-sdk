@@ -1,0 +1,2059 @@
+{
+  "schemaVersion": "1.0",
+  "protocolVersion": "2025-03-26",
+  "server": {
+    "name": "kubuddy",
+    "version": "1.0.0"
+  },
+  "toolCount": 41,
+  "tools": [
+    {
+      "name": "append_step_to_plan",
+      "description": "把一个待变更的 K8s 对象追加到现有 CREATED plan。每次调用前必须先调用 create_plan 并拿到 planId。内部会先 dry-run 调用指定工具；dry-run 失败的对象不会进入 plan。同一 plan 下可多次调用本工具聚合多个对象。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "description": "planId（来自 create_plan 返回值）"
+          },
+          "tool": {
+            "type": "string",
+            "description": "子工具名（白名单：apply_k8s / patch_k8s / delete_k8s / delete_k8s_collection / drain_node / evict_pod）"
+          },
+          "args": {
+            "type": "object",
+            "description": "子工具入参，例如 apply_k8s 的 clusterId/apiGroup/resource/namespace/yaml"
+          },
+          "description": {
+            "type": "string",
+            "description": "本步骤的对象级描述，会在审批步骤列表中展示"
+          }
+        },
+        "required": [
+          "planId",
+          "tool",
+          "args",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "apply_plan",
+      "description": "消费用户给定的 approvalToken 真正执行 plan 中的所有 step。planId 与 approvalToken 必须属于同一 plan（防止多 agent 误贴 token）。若 create_plan 时传了 taskId，本调用必须带同一个 taskId（否则 403 reason=task-mismatch）。应用成功后 plan 转 APPLIED；中途失败/中断后 plan 转 PARTIAL_APPLIED（终态，续 apply 已禁用——未执行的 step 需重新调用 create_plan 创建新 plan 后再走审批流程）。首个失败即停止，未执行 step 标 SKIPPED。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "description": "planId（与 approvalToken 必须来自同一 plan）"
+          },
+          "approvalToken": {
+            "type": "string",
+            "description": "用户在 Kuboard UI 审批后下发的 approvalToken"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "任务 / 会话标识（create_plan 时传入的值；plan 无 task 时可省略）"
+          }
+        },
+        "required": [
+          "planId",
+          "approvalToken"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "apply_plan_after_approval",
+      "description": "审批通过后自动继续执行 plan。与 apply_plan 的区别仅在于 approvalToken 的来源：未显式传入时，由服务端读取该 plan 已审批的 token（owner 校验同 apply_plan），因此 await_plan_result 返回 APPROVED 后可直接调用本工具，无需人工复制 token。注意：系统配置关闭 autoContinueAfterApproval 时本工具**不接受**省略 token（必须由人工从 UI 复制后显式传入）。若 create_plan 时传了 taskId，本调用必须带同一个 taskId（否则 403 reason=task-mismatch）。底层仍是同一条一次性 token + CAS 消费路径：重复调用不会重复执行（已 APPLYING 返回 applying=true，已终态返回 alreadyApplied=true）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "description": "planId"
+          },
+          "approvalToken": {
+            "type": "string",
+            "description": "approvalToken（可省略：省略时由服务端读取该 plan 已审批的 token）"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "任务 / 会话标识（create_plan 时传入的值；plan 无 task 时可省略）"
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "await_plan_events",
+      "description": "阻塞等待「作用域内出现任意新事件」，返回与 list_plan_events 相同的结构 + timedOut。scope=task（默认，需 taskId）| user（该用户全部计划）。等待期间新建并 finalize 的计划会自动出现在返回里（查询按 task，不按 ID 集合）。timedOut=true 不是错误：立即用返回的 nextCursor 再调一次（或改用 list_plan_events 轮询）。返回 events=[] 且 nextAction.type=loop 表示「刚被唤醒但事件还不可见（事务提交窗口）」，立即再调即可，不要当终止条件。busy=true 表示等待配额已满，改用 list_plan_events 轮询。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "上一次返回的 nextCursor（不透明；首次不传）"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "description": "单次阻塞等待秒数（1-1800，默认 25）"
+          },
+          "scope": {
+            "type": "string",
+            "description": "作用域：task（默认，需 taskId）| user（该用户全部计划）"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "任务标识（scope=task 必填）"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "await_plan_result",
+      "description": "阻塞等待审批结果（循环等待工具）。每次返回都带 nextAction，按其执行即可：type=loop → 立即再次调用本工具（timeoutSeconds 默认 25、最大 1800；sinceSeq 用返回的 latestSeq）；type=call_tool → 调用指定的下一个工具（通常是 apply_plan_after_approval）；type=stop → 汇报结果。timedOut=true 不是错误，不要因此向用户提问；status=APPROVED 时返回 approvalToken。每次返回都自带 planId 与 nextAction，无需记住上一步上下文。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "description": "planId（来自 create_plan）"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "description": "阻塞等待秒数（1-1800，默认 25；客户端可配置 MCP 请求超时时可传大值一次等到底）"
+          },
+          "sinceSeq": {
+            "type": "integer",
+            "description": "已处理到的最后一个事件 seq；续等时原样传入返回的 latestSeq 即可"
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "await_plan_results",
+      "description": "批量阻塞等待：一次传入 1-20 个已知 planId，其中任意一个获批或进入终态就返回，不必等待全部计划（谁先批先干谁）。整批只占 1 个等待者配额（与 await_plan_result 共享同一配额池）。每次返回都带 nextActions，按顺序执行：① 每个已获批计划（approvedPlanIds）→ 调 apply_plan_after_approval；② 仍有未决计划 → 按 loop 动作的 arguments（planIds + cursor）立即再调本工具；③ 全部终态（terminalPlans）→ stop，汇报结果。cursor 是上一次返回的 cursor（首次不传），用于只返回增量事件。timedOut=true 与 busy=true 都不是错误：timedOut 直接再调一次；busy 时改用 get_plan_approve_status 轮询。任一 planId 不存在或不属于当前用户时整体拒绝（不返回部分信息）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "planId 列表（1-20 个；重复项自动去重）"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "description": "单次阻塞等待秒数（1-300，默认 25；整段等待由 nextActions 循环兜底）"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "上一次返回的 cursor（不透明字符串，首次不传）"
+          },
+          "waitFor": {
+            "type": "string",
+            "description": "等待目标：any_actionable（默认，任一计划可执行或终态即返回） | any_terminal（仅任一计划进入终态才返回）"
+          }
+        },
+        "required": [
+          "planIds"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "check_permission",
+      "description": "检查当前用户在集群上对指定资源是否有权限（SelfSubjectAccessReview）。POST authorization.k8s.io/v1/selfsubjectaccessreviews。危险度 LOW。示例：check_permission(clusterId=\"1493857aab1\", apiGroup=\"apps\", resource=\"deployments\", verb=\"get\", namespace=\"default\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "apiGroup": {
+            "type": "string",
+            "description": "K8s API Group（如 apps、\"\"）"
+          },
+          "resource": {
+            "type": "string",
+            "description": "K8s 资源名称（如 deployments、pods）"
+          },
+          "verb": {
+            "type": "string",
+            "description": "操作动词：get / list / create / update / delete"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选，省略则集群范围）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "apiGroup",
+          "resource",
+          "verb"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "io",
+          "resource": "selfsubjectaccessreviews",
+          "verb": "create",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.io.selfsubjectaccessreviews"
+        }
+      }
+    },
+    {
+      "name": "create_plan",
+      "description": "创建一个空的变更待审批 plan（CREATED 状态，UI 不可见、不可审批）。为减少用户审批次数，建议将同一意图下的多个对象变更聚合到一个 plan：先调用 create_plan 获取 planId → 多次 append_step_to_plan(planId, ...) → 完成后调用 finalize_plan(planId) 让用户审批。参数 description 是给审批者看的操作目的说明，必须简明扼要。可选参数 taskId 用来标记「这是哪个对话 / 任务」：建议每个对话生成一个固定值（[A-Za-z0-9._-]{1,64}，如 UUID）并在该对话的所有调用中复用 —— 之后可用 list_plan_events(scope=task, taskId=同一个值) 只接收本对话的结果，apply 时也必须带同一个 taskId（防跨会话误执行）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "plan 级操作目的描述（如「恢复 nginx 部署并开放端口」），会在审批 UI 顶部显著展示"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "任务 / 会话标识（可选；[A-Za-z0-9._-]{1,64}，建议每对话一个固定 UUID）"
+          },
+          "taskTitle": {
+            "type": "string",
+            "description": "任务名（可选，≤256 字符；审批页按任务分组时展示）"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "diagnose_workload",
+      "description": "对一个 K8s 工作负载做组合诊断：汇总对象状态、Pod 明细、Event、Prometheus 指标与审计变更史，返回「结论 + 证据链」。只读，不产生任何变更。Prometheus 未配置或不可达时会自动跳过指标证据。示例：diagnose_workload(clusterId=\"kuboard-dev-128\", namespace=\"default\", name=\"nginx\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "name": {
+            "type": "string",
+            "description": "Deployment / StatefulSet / DaemonSet 名称"
+          },
+          "lookbackMinutes": {
+            "type": "integer",
+            "description": "回溯窗口（分钟），默认 60，最大 1440"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "要查询的 PromQL 列表（可选）。不传则只做结构化诊断，不查指标"
+          },
+          "metricBaselines": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "与 metrics 一一对应的比较基线（可选）。不传则只返回指标原值，不做 METRIC_ANOMALY 判定"
+          },
+          "maxFindings": {
+            "type": "integer",
+            "description": "最多返回的结论条数，默认 20，上限 100"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "apps",
+          "resource": "deployments",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.apps.deployments"
+        }
+      }
+    },
+    {
+      "name": "exec_pod",
+      "description": "在 Pod 容器内执行一条**只读**诊断命令，返回 stdout / stderr / 退出状态。命令会被包一层 /bin/sh -c，因此 ls、cat、grep、ps、env、df、free、journalctl 等常见用法都可用。安全限制：只允许单条简单命令，不允许 shell 元字符（; & | > < $ 等），且可执行文件必须在只读白名单内（正则请用 grep -e 而不是 |）。需要执行会改动状态的命令时，改用 exec_pod_change（走人工审批）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "name": {
+            "type": "string",
+            "description": "Pod 名称"
+          },
+          "command": {
+            "type": "string",
+            "description": "要执行的只读命令（单条命令，不含 shell 元字符）"
+          },
+          "container": {
+            "type": "string",
+            "description": "容器名称（可选；多容器 Pod 必须指定）"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "description": "超时秒数（默认 30，上限取系统配置 maxTimeoutSeconds）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "name",
+          "command"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "pods/exec",
+          "verb": "create",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..pods/exec"
+        }
+      }
+    },
+    {
+      "name": "finalize_plan",
+      "description": "把 plan 从 CREATED 原子转 PENDING，并返回给用户看的审批提示。重要：返回后必须先把 userNotice 原样输出给用户（告知去 Kuboard「AI 变更审批」页面审批），然后按 nextAction 执行——type=loop 时立即循环调用 await_plan_result，直到 status 不再等于 until 指定的值，不要停下来询问用户。PENDING 的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。返回体还会带 siblingPlans（同会话其它未决计划）、conflicts（与本计划改同一对象的其它计划）与 hint：conflicts 非空时应先按 hint 决策——能合并就合并成一个 plan 再重新提交，确实要分阶段执行才继续等待。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "description": "planId（来自 create_plan）"
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "get_k8s",
+      "description": "获取单个 K8s 资源详情。与 list_k8s 同样的 capability 分流。示例：get_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "apiGroup": {
+            "type": "string",
+            "description": "K8s API Group，如 apps、\"\"（core 组）"
+          },
+          "resource": {
+            "type": "string",
+            "description": "K8s 资源名称，如 deployments、pods、configmaps"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选，cluster-scoped 资源可不传）"
+          },
+          "name": {
+            "type": "string",
+            "description": "K8s 资源名称"
+          }
+        },
+        "required": [
+          "clusterId",
+          "apiGroup",
+          "resource",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "deployments",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..deployments"
+        }
+      }
+    },
+    {
+      "name": "get_node_metrics",
+      "description": "查询节点 CPU / 内存实时用量（通过 metrics-server）。示例：get_node_metrics(clusterId=\"kuboard-dev-128\", name=\"node-1\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "节点名称（可选，缺省返回全部节点指标）"
+          }
+        },
+        "required": [
+          "clusterId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "cluster",
+          "apiGroup": "io",
+          "resource": "nodes",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.io.nodes"
+        }
+      }
+    },
+    {
+      "name": "get_plan_approve_status",
+      "description": "用户审批/拒绝 plan 后，agent 用本工具查询每个 step 的审批结果。对 partial-approve（部分批准）的 plan，返回哪些 step 被跳过（approved=false, status=SKIPPED），agent 可据此提醒用户关键对象未获批及其后果。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "description": "planId（用户从 Kuboard UI 复制的 planId + approvalToken 对中的 planId）"
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "get_pod",
+      "description": "获取单个 Pod 的详细信息",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "name": {
+            "type": "string",
+            "description": "Pod 名称"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "pods",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..pods"
+        }
+      }
+    },
+    {
+      "name": "get_pod_logs",
+      "description": "获取 Pod 日志（tailLines 默认 100、上限 1000、timeout 10s；可选 container 指定多容器 Pod 中的某一容器；可选 previous=true 获取上一次重启前的日志；可选 sinceSeconds 仅返回最近 N 秒的日志）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "name": {
+            "type": "string",
+            "description": "Pod 名称"
+          },
+          "tailLines": {
+            "type": "integer",
+            "description": "返回日志行数（默认 100，上限 1000）"
+          },
+          "container": {
+            "type": "string",
+            "description": "容器名称（可选，多容器 Pod 必须指定）"
+          },
+          "previous": {
+            "type": "boolean",
+            "description": "是否返回上一次重启前的日志（默认 false，仅对已 terminated 的容器有效）"
+          },
+          "sinceSeconds": {
+            "type": "integer",
+            "description": "仅返回最近 N 秒的日志（与 tailLines 二选一；非负整数）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "name",
+          "tailLines"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "pods",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..pods"
+        }
+      }
+    },
+    {
+      "name": "get_pod_metrics",
+      "description": "查询 Pod CPU / 内存实时用量（通过 metrics-server）。示例：get_pod_metrics(clusterId=\"kuboard-dev-128\", namespace=\"default\", name=\"pod-1\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选，缺省跨全部命名空间查询）"
+          },
+          "name": {
+            "type": "string",
+            "description": "Pod 名称（可选，缺省返回 namespace 下全部 Pod）"
+          }
+        },
+        "required": [
+          "clusterId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "io",
+          "resource": "pods",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.io.pods"
+        }
+      }
+    },
+    {
+      "name": "get_workload",
+      "description": "获取单个 workload 的完整 YAML（Deployment/StatefulSet/DaemonSet）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "kind": {
+            "type": "string",
+            "description": "工作负载类型：Deployment/StatefulSet/DaemonSet"
+          },
+          "name": {
+            "type": "string",
+            "description": "工作负载名称"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "apps",
+          "resource": "deployments",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.apps.deployments"
+        }
+      }
+    },
+    {
+      "name": "get_workload_history",
+      "description": "获取工作负载的历史 revision 列表（通过列出 owned ReplicaSet）。按 creationTimestamp 倒序，revision 从 metadata.annotations[deployment.kubernetes.io/revision] 解析。危险度 LOW。示例：get_workload_history(clusterId=\"1493857aab1\", namespace=\"default\", kind=\"deployment\", name=\"nginx\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "kind": {
+            "type": "string",
+            "description": "工作负载类型（deployment / statefulset）"
+          },
+          "name": {
+            "type": "string",
+            "description": "工作负载名称"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "apps",
+          "resource": "replicasets",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.apps.replicasets"
+        }
+      }
+    },
+    {
+      "name": "list_clusters",
+      "description": "列出当前用户可访问的所有 K8s 集群",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "cluster",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.cn.cluster"
+        }
+      }
+    },
+    {
+      "name": "list_custom_resources",
+      "description": "列出指定 CRD 类型的自定义资源实例（依赖集群同步状态）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选，留空时跨命名空间查询）"
+          },
+          "apiGroup": {
+            "type": "string",
+            "description": "自定义资源 API Group"
+          },
+          "resource": {
+            "type": "string",
+            "description": "自定义资源名称（复数形式）"
+          },
+          "namespaced": {
+            "type": "boolean",
+            "description": "是否命名空间级别"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "apiGroup",
+          "resource",
+          "namespaced"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.."
+        }
+      }
+    },
+    {
+      "name": "list_endpoints",
+      "description": "列出集群/命名空间的端点（Endpoints 或 EndpointSlice）。K8s >= 1.21 走 discovery.k8s.io/v1 EndpointSlice，< 1.21 降级到 v1/endpoints。危险度 LOW。示例：list_endpoints(clusterId=\"1493857aab1\", namespace=\"default\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选，省略则全集群）"
+          }
+        },
+        "required": [
+          "clusterId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "io",
+          "resource": "endpointslices",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.io.endpointslices"
+        }
+      }
+    },
+    {
+      "name": "list_events",
+      "description": "列出指定集群下事件（namespace 可选；不指定或为空时返回该集群所有命名空间的事件）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选；不指定或为空时返回该集群所有 ns 的事件）"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "返回事件数量上限（默认 50）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "cluster",
+          "apiGroup": "",
+          "resource": "events",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..events"
+        }
+      }
+    },
+    {
+      "name": "list_k8s",
+      "description": "列出指定 K8s 资源（按 clusterId / apiGroup / resource / namespace 过滤，支持 fieldSelector / labelSelector）。支持所有已注册的 K8s 资源类型，自动分流：cacheable 资源走缓存，非 cacheable 资源直查 apiserver。按 Pod IP 定位 Pod 的标准用法：list_k8s(clusterId=\"c1\", apiGroup=\"\", resource=\"pods\", fieldSelector=\"status.podIP=10.244.3.5\")；不传 namespace 表示当前用户被授权的全部命名空间，无需逐个命名空间遍历。pods 的 status.podIP / spec.nodeName / metadata.name 由缓存精确匹配（快）；其它 selector 透传 apiserver（需指定 namespace 或集群级 list 权限）。默认返回 50 条（limit 可调，上限 500）。分页能力按路径不同：直查路径 meta.truncated=true 时用 meta.continueToken 继续翻页；缓存路径不分页（也不接受 continueToken），meta.truncated=true 时按 meta.nextAction 收敛（increase-limit：把 limit 放大到 total，上限 500；narrow-filter：用 namespace / fieldSelector 收窄范围）。示例：list_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "apiGroup": {
+            "type": "string",
+            "description": "K8s API Group，如 apps、\"\"（core 组）"
+          },
+          "resource": {
+            "type": "string",
+            "description": "K8s 资源名称，如 deployments、pods、configmaps"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间；不传或传 \"*\" = 当前用户被授权的全部命名空间（cluster-scoped 资源可不传）"
+          },
+          "fieldSelector": {
+            "type": "string",
+            "description": "K8s field selector（服务端过滤），如 status.podIP=10.244.3.5、spec.nodeName=node-1。多个条件用逗号分隔（AND）。pods 的 status.podIP / spec.nodeName / metadata.name 走缓存精确匹配，其它字段直查 apiserver。"
+          },
+          "labelSelector": {
+            "type": "string",
+            "description": "K8s label selector（服务端过滤），如 app=nginx。非空时直查 apiserver。"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "返回条数上限（默认 50，最大 500）"
+          },
+          "continueToken": {
+            "type": "string",
+            "description": "直查分页游标：把上一次直查返回的 meta.continueToken 原样传回即可继续翻页。仅直查路径支持；缓存路径（meta.cacheable=true 且未带 labelSelector）传入会返回 invalid argument"
+          }
+        },
+        "required": [
+          "clusterId",
+          "apiGroup",
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "deployments",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..deployments"
+        }
+      }
+    },
+    {
+      "name": "list_namespaces",
+      "description": "列出指定集群的命名空间",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clusterId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "cluster-cache",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.cn.cluster-cache"
+        }
+      }
+    },
+    {
+      "name": "list_plan_events",
+      "description": "按游标拉取「权限范围内所有计划」的审批/执行事件（pull 模式，不依赖订阅推送）。用于「不预枚举 planId」的场景：先建立一个流，之后新建的计划会自动进入。scope=task（默认）只看本任务（需传 taskId，即 create_plan 时的同一个值）；scope=user 看当前用户全部计划（响应带 crossTaskWarning，可能包含其它会话的计划）。首次不传 cursor 从头拉（受保留期限制，默认 7 天）；之后原样回传返回的 nextCursor。hasMore=true 时立即用 nextCursor 再拉；truncatedBefore=true 表示 cursor 早于保留期起点，请改用 plan 状态（get_plan_approve_status）对齐。典型循环：list_plan_events → 处理 events → await_plan_events(nextCursor) → 回到 list。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "上一次返回的 nextCursor（不透明；首次不传）"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "单次最多返回条数（1-200，默认 50）"
+          },
+          "scope": {
+            "type": "string",
+            "description": "作用域：task（默认，需 taskId）| user（该用户全部计划）"
+          },
+          "taskId": {
+            "type": "string",
+            "description": "任务标识（scope=task 必填）"
+          },
+          "planIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "只看这些 planId 的事件（可选，≤20；仍受 user 隔离，不能越权）"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "kuboard",
+          "apiGroup": "cn",
+          "resource": "plans",
+          "verb": "list",
+          "rbacSkip": true,
+          "capabilityFeatureKey": "cacheable.cn.plans"
+        }
+      }
+    },
+    {
+      "name": "list_workloads",
+      "description": "列出指定集群/命名空间的工作负载（Deployment/StatefulSet/DaemonSet）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "apps",
+          "resource": "deployments",
+          "verb": "list",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.apps.deployments"
+        }
+      }
+    },
+    {
+      "name": "prometheus_buildinfo",
+      "description": "查询 Prometheus 服务版本与健康信息（/api/v1/status/buildinfo）。示例：prometheus_buildinfo(clusterId=\"0074258dc89\", timeout=\"30s\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "timeout": {
+            "type": "string",
+            "description": "HTTP 超时（如 \"30s\"，可选）"
+          }
+        },
+        "required": [
+          "clusterId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "pods",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..pods"
+        }
+      }
+    },
+    {
+      "name": "prometheus_label_values",
+      "description": "查询 Prometheus label 取值（/api/v1/label/{name}/values）。示例：prometheus_label_values(clusterId=\"0074258dc89\", label=\"namespace\", matchSeries=\"kube_pod_info\", timeout=\"30s\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "label": {
+            "type": "string",
+            "description": "Label 名称，如 \"namespace\""
+          },
+          "matchSeries": {
+            "type": "string",
+            "description": "用于匹配的 series 表达式（可选）"
+          },
+          "timeout": {
+            "type": "string",
+            "description": "HTTP 超时（如 \"30s\"，可选）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "pods",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..pods"
+        }
+      }
+    },
+    {
+      "name": "prometheus_query",
+      "description": "执行 Prometheus 瞬时查询（/api/v1/query）。示例：prometheus_query(clusterId=\"0074258dc89\", query=\"up\", time=\"2026-08-15T03:00:00Z\", timeout=\"30s\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "query": {
+            "type": "string",
+            "description": "PromQL 表达式，如 'up' 或 'kube_pod_info{namespace=\"default\"}'"
+          },
+          "time": {
+            "type": "string",
+            "description": "查询时间点（ISO-8601，可选，缺省为当前时间）"
+          },
+          "timeout": {
+            "type": "string",
+            "description": "HTTP 超时（如 \"30s\"，可选，缺省使用配置值）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "pods",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..pods"
+        }
+      }
+    },
+    {
+      "name": "prometheus_query_range",
+      "description": "执行 Prometheus 范围查询（/api/v1/query_range）。示例：prometheus_query_range(clusterId=\"0074258dc89\", query=\"up\", start=\"2026-08-15T00:00:00Z\", end=\"2026-08-15T03:00:00Z\", step=\"30s\", timeout=\"30s\")",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "query": {
+            "type": "string",
+            "description": "PromQL 表达式"
+          },
+          "start": {
+            "type": "string",
+            "description": "开始时间（ISO-8601）"
+          },
+          "end": {
+            "type": "string",
+            "description": "结束时间（ISO-8601）"
+          },
+          "step": {
+            "type": "string",
+            "description": "步长（如 \"30s\"）"
+          },
+          "timeout": {
+            "type": "string",
+            "description": "HTTP 超时（如 \"30s\"，可选）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "query",
+          "start",
+          "end",
+          "step"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "kubuddy": {
+        "kind": "read",
+        "requiresApproval": false,
+        "planOnly": false,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "pods",
+          "verb": "get",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..pods"
+        }
+      }
+    },
+    {
+      "name": "apply_k8s",
+      "description": "应用 K8s YAML（支持 create/update，dryRun 模式可预览）。自动探测现有资源：GET 200 → PUT（更新），GET 404 → POST（创建）。dryRun=true 时通过 ?dryRun=All 透传 apiserver，1.18+ 集群返回 virtual-write 状态。参数 apiGroup / resource / namespace 与 YAML 中 apiVersion / kind / metadata.namespace 必须一致，不一致返回 422。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"apply_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：apply_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", yaml=\"apiVersion: v1\\nkind: ConfigMap\\nmetadata:\\n  name: test-cm\\n  namespace: default\\ndata:\\n  key: value\\n\", dryRun=true)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "apiGroup": {
+            "type": "string",
+            "description": "K8s API Group（如 apps、\"\"，core 组）。参数 SSOT：必须与 YAML apiVersion.group 一致"
+          },
+          "resource": {
+            "type": "string",
+            "description": "K8s 资源名称（复数形式，如 deployments）。参数 SSOT：必须与 YAML kind 一致"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（cluster-scoped 资源可省略）。参数 SSOT：必须与 YAML metadata.namespace 一致"
+          },
+          "yaml": {
+            "type": "string",
+            "description": "K8s YAML 内容（支持 apiVersion/kind/metadata/spec 等字段）"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行（dryRun 模式），默认 false"
+          }
+        },
+        "required": [
+          "clusterId",
+          "apiGroup",
+          "resource",
+          "namespace",
+          "yaml"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "MEDIUM",
+        "dryRunSupported": true,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "configmaps",
+          "verb": "update",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..configmaps"
+        }
+      }
+    },
+    {
+      "name": "patch_k8s",
+      "description": "RFC 6902 JSON Patch 修改 K8s 资源字段（dryRun 模式可预览）。patches 为 JSON Patch 操作数组，如 [{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}]。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"patch_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：patch_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\", patches=[{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}], dryRun=true)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "apiGroup": {
+            "type": "string",
+            "description": "K8s API Group，如 apps、\"\"（core 组）"
+          },
+          "resource": {
+            "type": "string",
+            "description": "K8s 资源名称，如 deployments、pods"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选，cluster-scoped 资源可不传）"
+          },
+          "name": {
+            "type": "string",
+            "description": "K8s 资源名称"
+          },
+          "patches": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "JSON Patch 操作数组，每个元素需含 op/path/value 字段"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行（dryRun 模式），默认 false"
+          }
+        },
+        "required": [
+          "clusterId",
+          "apiGroup",
+          "resource",
+          "name",
+          "patches"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "MEDIUM",
+        "dryRunSupported": true,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "",
+          "verb": "update",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.."
+        }
+      }
+    },
+    {
+      "name": "delete_k8s",
+      "description": "删除单个 K8s 资源（dryRun 模式可预览）。不存在时幂等返回成功。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", name=\"test-cm\", dryRun=true)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "apiGroup": {
+            "type": "string",
+            "description": "K8s API Group，如 apps、\"\"（core 组）"
+          },
+          "resource": {
+            "type": "string",
+            "description": "K8s 资源名称，如 configmaps、pods"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选，cluster-scoped 资源可不传）"
+          },
+          "name": {
+            "type": "string",
+            "description": "K8s 资源名称"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行（dryRun 模式），默认 false"
+          }
+        },
+        "required": [
+          "clusterId",
+          "apiGroup",
+          "resource",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "MEDIUM",
+        "dryRunSupported": true,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "",
+          "verb": "delete",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.."
+        }
+      }
+    },
+    {
+      "name": "delete_k8s_collection",
+      "description": "删除整个 K8s resource collection（HIGH 危险度，需走 plan 审批）。propagationPolicy 可选：Background（默认）/ Foreground / Orphan。删除 PVC collection 时建议显式传 Foreground 避免孤儿 PVC。labelSelector / fieldSelector 可选：只删除匹配对象（K8s delete-collection 原生查询参数，等价 kubectl -l）。注意：不传 selector 时删除的是 namespace 内整个资源集合。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s_collection\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s_collection(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", dryRun=true)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "apiGroup": {
+            "type": "string",
+            "description": "K8s API Group，如 apps、\"\"（core 组）"
+          },
+          "resource": {
+            "type": "string",
+            "description": "K8s 资源名称，如 configmaps、pods"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间（可选，cluster-scoped 资源可不传）"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行（dryRun 模式），默认 false"
+          },
+          "propagationPolicy": {
+            "type": "string",
+            "description": "删除传播策略：Background（默认） | Foreground | Orphan。删 PVC 推荐 Foreground。"
+          },
+          "labelSelector": {
+            "type": "string",
+            "description": "K8s label selector（如 app=nginx）；只删除匹配对象，透传为 ?labelSelector=。不传表示不按标签筛选。"
+          },
+          "fieldSelector": {
+            "type": "string",
+            "description": "K8s field selector（如 metadata.name=foo）；只删除匹配对象，透传为 ?fieldSelector=。不传表示不按字段筛选。"
+          }
+        },
+        "required": [
+          "clusterId",
+          "apiGroup",
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "HIGH",
+        "dryRunSupported": true,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "configmaps",
+          "verb": "delete",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..configmaps"
+        }
+      }
+    },
+    {
+      "name": "drain_node",
+      "description": "节点排水：将节点标记为不可调度（cordon），然后驱逐该节点上的所有 Pod。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"drain_node\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：drain_node(clusterId=\"kuboard-dev-128\", nodeName=\"worker-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "nodeName": {
+            "type": "string",
+            "description": "节点名称"
+          },
+          "gracePeriodSeconds": {
+            "type": "integer",
+            "description": "Pod 优雅关闭宽限期（秒），可选"
+          },
+          "force": {
+            "type": "boolean",
+            "description": "强制驱逐，忽略 PodDisruptionBudget"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行（dryRun 模式），默认 false"
+          }
+        },
+        "required": [
+          "clusterId",
+          "nodeName"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "HIGH",
+        "dryRunSupported": true,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "policy",
+          "resource": "Eviction",
+          "verb": "create",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.policy.Eviction"
+        }
+      }
+    },
+    {
+      "name": "evict_pod",
+      "description": "驱逐 Pod（Eviction 子资源）。自动探测 K8s API preferredVersion（policy/v1 或 policy/v1beta1）。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"evict_pod\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：evict_pod(clusterId=\"kuboard-dev-128\", namespace=\"default\", podName=\"nginx-1\", gracePeriodSeconds=30, force=false, dryRun=false)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "podName": {
+            "type": "string",
+            "description": "Pod 名称"
+          },
+          "gracePeriodSeconds": {
+            "type": "integer",
+            "description": "Pod 优雅关闭宽限期（秒），可选"
+          },
+          "force": {
+            "type": "boolean",
+            "description": "强制驱逐，忽略 PodDisruptionBudget"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行（dryRun 模式），默认 false"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "podName"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "HIGH",
+        "dryRunSupported": true,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "policy",
+          "resource": "Eviction",
+          "verb": "create",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.policy.Eviction"
+        }
+      }
+    },
+    {
+      "name": "exec_pod_change",
+      "description": "在 Pod 容器内执行任意命令（含会改动状态的命令）。该工具受强制审批门保护：agent 不能直接调用，必须先 create_plan → append_step_to_plan(tool='exec_pod_change', args={clusterId,namespace,name,container,command}) → finalize_plan，由用户在 Kuboard UI 批准后才会真正执行。dryRun=true 时只做校验（权限 / 容器 / 命令解析），不执行命令。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "name": {
+            "type": "string",
+            "description": "Pod 名称"
+          },
+          "command": {
+            "type": "string",
+            "description": "要执行的命令（单行字符串，内部按 /bin/sh -c 解析）"
+          },
+          "container": {
+            "type": "string",
+            "description": "容器名称（可选；多容器 Pod 必须指定）"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "description": "超时秒数（默认 30，上限取系统配置 maxTimeoutSeconds）"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行（plan 审批的 dry-run 阶段会置 true）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "name",
+          "command"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "HIGH",
+        "dryRunSupported": true,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "",
+          "resource": "pods/exec",
+          "verb": "create",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable..pods/exec"
+        }
+      }
+    },
+    {
+      "name": "scale_workload",
+      "description": "缩放工作负载副本数（deployment / statefulset）。通过 PATCH /scale 子资源修改 spec.replicas。危险度 LOW。支持 dryRun 模式。示例：scale_workload(clusterId=\"1493857aab1\", namespace=\"default\", kind=\"deployment\", name=\"nginx\", replicas=3, dryRun=true)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "kind": {
+            "type": "string",
+            "description": "工作负载类型：deployment / statefulset"
+          },
+          "name": {
+            "type": "string",
+            "description": "工作负载名称"
+          },
+          "replicas": {
+            "type": "integer",
+            "description": "目标副本数（>= 0）"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行（dryRun 模式），默认 false"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "kind",
+          "name",
+          "replicas"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "apps",
+          "resource": "deployments",
+          "verb": "update",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.apps.deployments"
+        }
+      }
+    },
+    {
+      "name": "rollback_workload",
+      "description": "回滚工作负载到历史 revision（仅支持 deployment）。通过 POST /apis/apps/v1/namespaces/{ns}/deployments/{name}/rollback 实现。statefulset / daemonset 不支持（K8s 无原生 rollback 端点）。危险度 LOW。示例：rollback_workload(clusterId=\"1493857aab1\", namespace=\"default\", name=\"nginx\", revisionToRollback=2)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "kind": {
+            "type": "string",
+            "description": "工作负载类型（仅 deployment 支持回滚）"
+          },
+          "name": {
+            "type": "string",
+            "description": "工作负载名称"
+          },
+          "revisionToRollback": {
+            "type": "integer",
+            "description": "回滚到的目标 revision（可选，省略则回滚到上一个 revision）"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "LOW",
+        "dryRunSupported": false,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "apps",
+          "resource": "deployments",
+          "verb": "update",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.apps.deployments"
+        }
+      }
+    },
+    {
+      "name": "restart_workload",
+      "description": "重启 workload（Deployment/StatefulSet/DaemonSet）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "description": "K8s 集群 ID"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "K8s 命名空间"
+          },
+          "kind": {
+            "type": "string",
+            "description": "工作负载类型：Deployment/StatefulSet/DaemonSet"
+          },
+          "name": {
+            "type": "string",
+            "description": "工作负载名称"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "仅校验不执行"
+          }
+        },
+        "required": [
+          "clusterId",
+          "namespace",
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false
+      },
+      "kubuddy": {
+        "kind": "write",
+        "requiresApproval": true,
+        "planOnly": true,
+        "dangerLevel": "LOW",
+        "dryRunSupported": true,
+        "visibility": {
+          "scopeType": "namespace",
+          "apiGroup": "apps",
+          "resource": "deployments",
+          "verb": "update",
+          "rbacSkip": false,
+          "capabilityFeatureKey": "cacheable.apps.deployments"
+        }
+      }
+    }
+  ]
+}

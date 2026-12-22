@@ -1,0 +1,5616 @@
+{
+  "source": "kubuddy-service/analysis/api-map.json",
+  "generatedBy": "tools/sync-spec.py",
+  "routeCount": 185,
+  "mcpToolCount": 41,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/anonymous.kuboard.cn/v4/branding",
+      "operationId": "getConfigBranding",
+      "controller": "AnonymousController",
+      "tag": "Anonymous",
+      "summary": "",
+      "description": "获取系统的界面配置参数",
+      "returnType": "KuboardResponse<ConfigBranding>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/anonymous.kuboard.cn/v4/login-config",
+      "operationId": "getLoginConfig",
+      "controller": "AnonymousController",
+      "tag": "Anonymous",
+      "summary": "",
+      "description": "获取登录配置参数（预登录）",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit.kuboard.cn/v4/audit-event",
+      "operationId": "listAuditEvent",
+      "controller": "AuditEventController",
+      "tag": "AuditEvent",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<AuditResponse>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "userId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "scopeType",
+          "in": "query",
+          "type": "KuboardAuthScopeTypeEnum",
+          "required": false
+        },
+        {
+          "name": "scopeCluster",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "scopeNamespace",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "resources",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "clientKind",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "clientName",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "planId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sessionId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "accessKeyId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "verb",
+          "in": "query",
+          "type": "KuboardRoleSpecRuleVerbEnum",
+          "required": false
+        },
+        {
+          "name": "verbs",
+          "in": "query",
+          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "required": false
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "Integer",
+          "required": false
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit.kuboard.cn/v4/revision-history",
+      "operationId": "listRevisionHistory",
+      "controller": "AuditEventController",
+      "tag": "AuditEvent",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<AuditResponse>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "scopeType",
+          "in": "query",
+          "type": "KuboardAuthScopeTypeEnum",
+          "required": false
+        },
+        {
+          "name": "scopeCluster",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "scopeNamespace",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "verbs",
+          "in": "query",
+          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "required": false
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "Integer",
+          "required": false
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit.kuboard.cn/v4/audit-event/{uid}",
+      "operationId": "getAuditEvent",
+      "controller": "AuditEventController",
+      "tag": "AuditEvent",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<AuditEvent>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "requestTime",
+          "in": "query",
+          "type": "Date",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit.kuboard.cn/v4/audit-event/session-summary",
+      "operationId": "listAuditSessionSummary",
+      "controller": "AuditEventController",
+      "tag": "AuditEvent",
+      "summary": "MCP 操作按会话聚合",
+      "description": "对 clientKind=mcp 且 sessionId 非空的审计事件按会话分组，一行一个会话（起止时间 / 操作数 / 成功失败 / plan 数等）。过滤参数与 audit-event 一致，会话聚合语义固定为 mcp。",
+      "returnType": "KuboardResponse<KuboardPage<AuditSessionSummary>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "userId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "scopeType",
+          "in": "query",
+          "type": "KuboardAuthScopeTypeEnum",
+          "required": false
+        },
+        {
+          "name": "scopeCluster",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "scopeNamespace",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "resources",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "clientKind",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "clientName",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "planId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sessionId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "accessKeyId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "verb",
+          "in": "query",
+          "type": "KuboardRoleSpecRuleVerbEnum",
+          "required": false
+        },
+        {
+          "name": "verbs",
+          "in": "query",
+          "type": "List<KuboardRoleSpecRuleVerbEnum>",
+          "required": false
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "Integer",
+          "required": false
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/authority-option",
+      "operationId": "getAuthorityOptions",
+      "controller": "AuthorityOptionController",
+      "tag": "AuthorityOption",
+      "summary": "查询可选操作",
+      "description": "指定作用域类型，查询该作用域所有的可选操作。模板集群全部不可达时返回空列表 + warnings（不返回 5xx，避免角色页整页报错）",
+      "returnType": "KuboardResponse<List<KuboardAuthorityOption>>",
+      "params": [
+        {
+          "name": "type",
+          "in": "query",
+          "type": "KuboardAuthScopeTypeEnum",
+          "required": true
+        },
+        {
+          "name": "clusterIds",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "hideItemsForAllUser",
+          "in": "query",
+          "type": "Boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/authority-option/catalog",
+      "operationId": "getAuthorityCatalog",
+      "controller": "AuthorityOptionController",
+      "tag": "AuthorityOption",
+      "summary": "查询业务视图授权目录",
+      "description": "查询「按菜单授权」业务目录：把菜单树（层级+标题）与可授权 verbs join 成业务目录树，前端据此渲染业务视图授权树",
+      "returnType": "KuboardResponse<List<KuboardAuthorityCatalogNode>>",
+      "params": [
+        {
+          "name": "type",
+          "in": "query",
+          "type": "KuboardAuthScopeTypeEnum",
+          "required": true
+        },
+        {
+          "name": "clusterIds",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "hideItemsForAllUser",
+          "in": "query",
+          "type": "Boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/group",
+      "operationId": "createGroup",
+      "controller": "GroupController",
+      "tag": "Group",
+      "summary": "创建用户分组",
+      "description": "创建 RBAC 授权模型中用户分组的接口",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "group",
+          "in": "query",
+          "type": "KuboardGroup",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/group",
+      "operationId": "listGroup",
+      "controller": "GroupController",
+      "tag": "Group",
+      "summary": "查询用户分组",
+      "description": "按条件查询 RBAC 授权模型中用户分组列表的接口",
+      "returnType": "KuboardResponse<KuboardPage<KuboardGroup>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "KuboardGroupStatusEnum",
+          "required": false
+        },
+        {
+          "name": "excludeUser",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "excludeRole",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+      "operationId": "getGroupByUid",
+      "controller": "GroupController",
+      "tag": "Group",
+      "summary": "查看用户分组",
+      "description": "根据唯一编号查看 RBAC 授权模型中用户分组的接口",
+      "returnType": "KuboardResponse<KuboardGroup>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+      "operationId": "updateGroup",
+      "controller": "GroupController",
+      "tag": "Group",
+      "summary": "更新用户分组",
+      "description": "根据唯一编号更新 RBAC 授权模型中用户分组的接口",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "group",
+          "in": "query",
+          "type": "KuboardGroup",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/group/{uid}/review-access-rule",
+      "operationId": "reviewGroupAccessRule",
+      "controller": "GroupController",
+      "tag": "Group",
+      "summary": "查看用户分组的授权规则",
+      "description": "根据唯一编号查看用户分组的授权规则的接口，可以了解该用户组拥有哪些权限。用户组必须与角色绑定后，才可获得对应权限。",
+      "returnType": "KuboardResponse<List<KuboardAuthAccessRules>>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/group",
+      "operationId": "deleteGroupByUid",
+      "controller": "GroupController",
+      "tag": "Group",
+      "summary": "删除用户分组",
+      "description": "根据唯一编号删除用户分组的接口，删除用户组的同时级联删除与其关联的用户用户组绑定、用户组角色绑定。",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "List<String>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "operationId": "createGroupRole",
+      "controller": "GroupRoleController",
+      "tag": "GroupRole",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "groupRole",
+          "in": "query",
+          "type": "List<KuboardGroupRoleCreate>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "operationId": "listGroupRole",
+      "controller": "GroupRoleController",
+      "tag": "GroupRole",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardPage<KuboardGroupRole>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "groupUid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "roleUid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "groupStatus",
+          "in": "query",
+          "type": "KuboardGroupStatusEnum",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/group-role",
+      "operationId": "deleteGroupRoleByUid",
+      "controller": "GroupRoleController",
+      "tag": "GroupRole",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "List<String>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/role",
+      "operationId": "createRole",
+      "controller": "RoleController",
+      "tag": "Role",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "group",
+          "in": "query",
+          "type": "KuboardRole",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/role",
+      "operationId": "listRole",
+      "controller": "RoleController",
+      "tag": "Role",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardPage<KuboardRole>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "excludeGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "scopeType",
+          "in": "query",
+          "type": "KuboardAuthScopeTypeEnum",
+          "required": false
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+      "operationId": "getRoleByUid",
+      "controller": "RoleController",
+      "tag": "Role",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardRole>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/role",
+      "operationId": "deleteRoleByUid",
+      "controller": "RoleController",
+      "tag": "Role",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "List<String>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+      "operationId": "updateRole",
+      "controller": "RoleController",
+      "tag": "Role",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "role",
+          "in": "query",
+          "type": "KuboardRole",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-mfa",
+      "operationId": "resetMfa",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "管理员重置用户 MFA（解绑后写审计事件）",
+      "returnType": "KuboardResponse<AdminResetMfaResult>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "body",
+          "in": "query",
+          "type": "AdminResetMfaRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users",
+      "operationId": "createUser",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "user",
+          "in": "query",
+          "type": "KuboardUser",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users/prebind-oidc",
+      "operationId": "prebindOidcUser",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "预创建 OIDC 占位用户，依赖 ConfigLogin.enableOidc + oidcTrustEmail=true。email 自动 trim + lower-case 归一化。",
+      "returnType": "KuboardResponse<KuboardUser>",
+      "params": [
+        {
+          "name": "req",
+          "in": "query",
+          "type": "KuboardOidcPrebindRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/users",
+      "operationId": "listUser",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardPage<KuboardUser>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "source",
+          "in": "query",
+          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "required": false
+        },
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "excludeGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "KuboardUserStatusEnum",
+          "required": false
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "accessState",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+      "operationId": "getUserByUid",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardUser>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "source",
+          "in": "query",
+          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+      "operationId": "updateUser",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "user",
+          "in": "query",
+          "type": "KuboardUser",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}/unlock",
+      "operationId": "unlock",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-password",
+      "operationId": "resetUserPassword",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/users",
+      "operationId": "deleteUserByUid",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "List<String>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/users/{uid}/review-access-rule",
+      "operationId": "reviewUserAccessRule",
+      "controller": "UserController",
+      "tag": "User",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<List<KuboardAuthAccessRules>>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "userSource",
+          "in": "query",
+          "type": "KuboardAuthenticationReader.KuboardUserSourceEnum",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "operationId": "createUserGroup",
+      "controller": "UserGroupController",
+      "tag": "UserGroup",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "userGroups",
+          "in": "query",
+          "type": "List<KuboardUserGroupCreate>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "operationId": "listUserGroup",
+      "controller": "UserGroupController",
+      "tag": "UserGroup",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "groupUid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "userUid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "KuboardUserGroupStatusEnum",
+          "required": false
+        },
+        {
+          "name": "userStatus",
+          "in": "query",
+          "type": "KuboardUserStatusEnum",
+          "required": false
+        },
+        {
+          "name": "groupStatus",
+          "in": "query",
+          "type": "KuboardGroupStatusEnum",
+          "required": false
+        },
+        {
+          "name": "expiryStartDate",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "expiryEndDate",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth.kuboard.cn/v4/user-group/{uid}",
+      "operationId": "updateUserGroup",
+      "controller": "UserGroupController",
+      "tag": "UserGroup",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "userGroup",
+          "in": "query",
+          "type": "KuboardUserGroup",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/auth.kuboard.cn/v4/user-group",
+      "operationId": "deleteUserGroupByUid",
+      "controller": "UserGroupController",
+      "tag": "UserGroup",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "List<String>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout",
+      "operationId": "backchannelLogout",
+      "controller": "OidcBackchannelLogoutController",
+      "tag": "OIDC Back-Channel Logout",
+      "summary": "",
+      "description": "OIDC Back-Channel Logout：接收 IdP 投递的 logout_token，注销对应 OIDC 会话",
+      "returnType": "KuboardResponse<OidcBackchannelLogoutService.BackchannelLogoutResult>",
+      "params": [
+        {
+          "name": "logoutToken",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/login-start",
+      "operationId": "loginStart",
+      "controller": "OidcLoginController",
+      "tag": "OIDC",
+      "summary": "",
+      "description": "OIDC 登录开始：生成 state/nonce，302 到 IdP authorization_endpoint",
+      "returnType": "void",
+      "params": [
+        {
+          "name": "originParam",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "requireMfa",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HttpServletRequest",
+          "required": true
+        },
+        {
+          "name": "response",
+          "in": "query",
+          "type": "HttpServletResponse",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/callback",
+      "operationId": "callback",
+      "controller": "OidcLoginController",
+      "tag": "OIDC",
+      "summary": "",
+      "description": "OIDC IdP 回调：state → code → token → JWKS 验签 → 签 Kuboard JWT → 302 落地页",
+      "returnType": "void",
+      "params": [
+        {
+          "name": "code",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "state",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "error",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HttpServletRequest",
+          "required": true
+        },
+        {
+          "name": "response",
+          "in": "query",
+          "type": "HttpServletResponse",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/finish",
+      "operationId": "finish",
+      "controller": "OidcLoginController",
+      "tag": "OIDC",
+      "summary": "",
+      "description": "OIDC 备用端点：SPA 拿到 code 后调用，返回 Kuboard JWT JSON",
+      "returnType": "KuboardResponse<KuboardLoginResponse>",
+      "params": [
+        {
+          "name": "code",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "state",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HttpServletRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/anonymous.kuboard.cn/v4/oidc/logout",
+      "operationId": "logout",
+      "controller": "OidcLoginController",
+      "tag": "OIDC",
+      "summary": "",
+      "description": "已弃用：OIDC 登出请使用 POST /api/auth.kuboard.cn/v4/oidc/logout（需 JWT 鉴权）；本端点保留兼容，不再删除 OIDC 会话。",
+      "returnType": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HttpServletRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/oidc/silent-refresh",
+      "operationId": "silentRefresh",
+      "controller": "OidcSilentRefreshController",
+      "tag": "OIDC Silent Refresh",
+      "summary": "",
+      "description": "静默续期：用 IdP refresh_token 换新 id_token 并重签 Kuboard JWT；无法续期时 data=null，不报错",
+      "returnType": "KuboardResponse<KuboardLoginResponse>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth.kuboard.cn/v4/oidc/logout",
+      "operationId": "logout",
+      "controller": "OidcSilentRefreshController",
+      "tag": "OIDC Silent Refresh",
+      "summary": "",
+      "description": "OIDC 登出：删除当前用户 OIDC 会话，返回 IdP end_session_endpoint 跳转 URL。需 JWT 鉴权，H4 加固后已不允许匿名调用。",
+      "returnType": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HttpServletRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/config.kuboard.cn/v4/backup",
+      "operationId": "exportSnapshot",
+      "controller": "BackupController",
+      "tag": "Backup",
+      "summary": "导出配置快照",
+      "description": "把角色与授权规则、用户组、用户、系统配置、集群、Helm 仓库、License（以及可选的用户 AK/SK）打包成一份可读可 diff 的 JSON 快照。敏感信息默认不导出：MFA TOTP 种子、集群访问凭据、Helm 仓库密码需要显式开启；JWT 私钥与 OIDC 加密密钥恒定排除。",
+      "returnType": "KuboardResponse<KuboardConfigSnapshot>",
+      "params": [
+        {
+          "name": "sections",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "includeMfa",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "includeClusterSecret",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "includeHelmPassword",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/config.kuboard.cn/v4/backup",
+      "operationId": "importSnapshot",
+      "controller": "BackupController",
+      "tag": "Backup",
+      "summary": "导入配置快照",
+      "description": "按自然键 upsert 快照中的对象。dryRun=true 时只计算差异不落库（预检）；mode=replace 时额外删除快照中不存在的本地对象（需 overwrite=true 才会执行删除）。导入成功后会自动失效权限 / 菜单 / 集群 / AK 缓存，无需重启后端。",
+      "returnType": "KuboardResponse<KuboardConfigImportResult>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "KuboardConfigImportRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "operationId": "importCluster",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "导入集群。导入集群前，应使用 /api/cluster.kuboard.cn/v4/cluster/0/ping-apiserver 接口检查集群输入参数是否有效以及集群是否可以连通。",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "cluster",
+          "in": "query",
+          "type": "KuboardCluster",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+      "operationId": "updateCluster",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "修改集群的导入信息",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "cluster",
+          "in": "query",
+          "type": "KuboardCluster",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/config",
+      "operationId": "updateClusterConfig",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "更新集群的非敏感配置（描述 / 时区 / NodePort 范围）。不修改导入凭据，不探活 apiserver。",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "config",
+          "in": "query",
+          "type": "KuboardClusterConfigUpdate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "operationId": "listClusters",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardPage<KuboardCluster>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "importType",
+          "in": "query",
+          "type": "KuboardClusterImportTypeEnum",
+          "required": false
+        },
+        {
+          "name": "importStatus",
+          "in": "query",
+          "type": "KuboardClusterImportStatusEnum",
+          "required": false
+        },
+        {
+          "name": "healthStatus",
+          "in": "query",
+          "type": "KuboardClusterHealthStatusEnum",
+          "required": false
+        },
+        {
+          "name": "startTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "endTime",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+      "operationId": "getClusterByUid",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardCluster>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "operationId": "deleteClusterById",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/ping-apiserver",
+      "operationId": "pingApiServer",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "校验集群的链接参数是否正确，是否可以正常调用 kubernetes 集群的 apiServer 接口",
+      "description": "",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "cluster",
+          "in": "query",
+          "type": "KuboardCluster",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync",
+      "operationId": "restartFullSync",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "重启全量同步",
+      "description": "scope=retryFailed（默认）只删除并重建需要重试的资源任务行（失败 / 受限同步 / 从未成功 / 卡死），健康资源与其缓存行不受影响；scope=selected 按 taskIds 只重建显式指定的资源行（健康行也可以，未知 id 与 API 发现伪任务会被跳过并在 skippedReasons 中说明）；scope=all 为旧语义，删除并重建全部资源任务行并把集群置回「导入中」。",
+      "returnType": "KuboardResponse<KuboardClusterRestartResult>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "taskIds",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs",
+      "operationId": "listSyncTaskLogs",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "列出某个同步任务最近的日志，用于排查同步失败原因",
+      "description": "",
+      "returnType": "KuboardResponse<List<KuboardClusterSyncTaskLog>>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "clusterSyncTaskId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "Integer",
+          "required": false
+        },
+        {
+          "name": "stack",
+          "in": "query",
+          "type": "Boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates",
+      "operationId": "getClusterCertificates",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "读取集群证书到期快照（apiserver 服务端证书、Kuboard 客户端证书、集群 CA）",
+      "description": "零特权采集：apiserver 服务端证书通过一次 TLS 握手读取，Kuboard 客户端证书与 CA 由导入凭据本地解析。快照缓存 6 小时，过期时后台异步刷新，首次访问返回空列表并置 refreshing=true。",
+      "returnType": "KuboardResponse<KuboardClusterCertificateReport>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates/refresh",
+      "operationId": "refreshClusterCertificates",
+      "controller": "ClusterController",
+      "tag": "Cluster",
+      "summary": "强制重新采集集群证书到期快照",
+      "description": "不阻塞：立即返回当前快照（refreshing=true），采集完成后再次读取即可。",
+      "returnType": "KuboardResponse<KuboardClusterCertificateReport>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/k8s-capability",
+      "operationId": "getCapabilities",
+      "controller": "K8sCapabilityController",
+      "tag": "K8sCapability",
+      "summary": "查询集群 capability",
+      "description": "按集群 ID 和 feature 列表查询版本兼容能力。features 参数为逗号分隔的 capability 名称，不传时返回默认集。",
+      "returnType": "ResponseEntity<KuboardResponse<K8sCapabilityResponse>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "features",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache",
+      "operationId": "listK8sObjectInCache",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "从缓存中查询 K8S 对象",
+      "returnType": "KuboardResponse<KuboardPage<ClusterCacheItem>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespaced",
+          "in": "query",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "clusterIdNamespaces",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "ownerUid1",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "ownerUid2",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "ownerUid3",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "column1",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "column2",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "column3",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "createTimeStart",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "createTimeEnd",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "aliveType",
+          "in": "query",
+          "type": "CacheAliveTypeEnum",
+          "required": false
+        },
+        {
+          "name": "deleteTimeStart",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "deleteTimeEnd",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "orderBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "abnormalWorkloadFirst",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "onlyAbnormal",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "labelSelector",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "taintSelector",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "nodeStatus",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/label-keys",
+      "operationId": "labelKeys",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "节点 label key 补全（仅 resource=nodes / core 组；按当前用户 list 授权的 scope 过滤，结果缓存 60s）",
+      "returnType": "KuboardResponse<LabelKeysResponse>",
+      "params": [
+        {
+          "name": "clusterIds",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "namespaced",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "prefix",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache",
+      "operationId": "deleteClusterCacheItems",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "删除缓存中的条目",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "ids",
+          "in": "query",
+          "type": "List<String>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree",
+      "operationId": "getClusterNamespaceTree",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "根据资源类型查询当前登录用户可以查看的集群及名称空间树，以及该资源类型是否有缓存",
+      "returnType": "KuboardResponse<ClusterTree>",
+      "params": [
+        {
+          "name": "apiGroupName",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespaced",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available",
+      "operationId": "checkResourceAvailable",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "检查指定资源在集群中是否可用，未安装时返回安装引导",
+      "returnType": "KuboardAvailabilityResponse",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns",
+      "operationId": "crdPrinterColumns",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "获取自定义资源（CRD）的 additionalPrinterColumns 列定义，供 CR 列表页自动渲染列",
+      "returnType": "KuboardResponse<List<CrdPrinterColumnItem>>",
+      "params": [
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "apiVersion",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name",
+      "operationId": "mapKindToResourceName",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KindToResourceNameItem>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "apiVersion",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind",
+      "operationId": "mapResourceNameToKind",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KindToResourceNameItem>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/direct",
+      "operationId": "listK8sObjectDirectly",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "从 Kubernetes apiServer 接口获取列表信息，并组装成包含集群ID，集群名称的数据。limit 与 continueToken 同时使用时可分块拉取（limit 为空 = 全量拉取），并透出 apiserver 的 continue token 供继续加载；fieldSelector / labelSelector 原样透传给 apiserver 做服务端过滤",
+      "returnType": "KuboardResponse<KuboardContinuePage<ClusterCacheItem>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "apiVersion",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "ownerUid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "Integer",
+          "required": false
+        },
+        {
+          "name": "continueToken",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "fieldSelector",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "labelSelector",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace",
+      "operationId": "selectNamespace",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "名称空间选择器查询名称空间列表时的接口",
+      "returnType": "KuboardResponse<List<SelectNamespaceItem>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "authApiGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "authResource",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "authVerb",
+          "in": "query",
+          "type": "KuboardRoleSpecRuleVerbEnum",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+      "operationId": "selectCluster",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "集群选择器查询集群列表时的接口。includeAllImportStatus=true 时连同一并返回导入中 / 导入失败的集群（供首页仪表盘展示「有问题的集群」），响应中携带集群健康状态与原因",
+      "returnType": "KuboardResponse<List<SelectClusterItem>>",
+      "params": [
+        {
+          "name": "authScopeType",
+          "in": "query",
+          "type": "KuboardAuthScopeTypeEnum",
+          "required": false
+        },
+        {
+          "name": "authApiGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "authResource",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "authVerb",
+          "in": "query",
+          "type": "KuboardRoleSpecRuleVerbEnum",
+          "required": false
+        },
+        {
+          "name": "readyStatusOnly",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "includeAllImportStatus",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-status",
+      "operationId": "cacheStatus",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<CacheStatus>",
+      "params": [
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-resources",
+      "operationId": "listCachedResources",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "列出系统中所有已配置为可缓存的 K8s 资源 (apiGroup, resource, syncType)",
+      "returnType": "KuboardResponse<List<CachedResourceConfig>>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/searchable-types",
+      "operationId": "searchableTypes",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "全局搜索可用的资源类型清单：每个类型的缓存方式 + 它在各集群上的可搜索状态",
+      "returnType": "KuboardResponse<List<SearchableTypeItem>>",
+      "params": [
+        {
+          "name": "clusterIds",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/search",
+      "operationId": "search",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "全局搜索：跨资源类型按名称检索 K8s 对象，结果按 Kind 分组（仅覆盖已缓存的资源类型）",
+      "returnType": "KuboardResponse<KuboardSearchResult>",
+      "params": [
+        {
+          "name": "keyword",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "clusterIds",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "clusterIdNamespaces",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "apiGroups",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "resources",
+          "in": "query",
+          "type": "List<String>",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "globalLimit",
+          "in": "query",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count",
+      "operationId": "cacheDataCount",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "统计缓存中属于集群/名称空间的各类对象的个数",
+      "returnType": "KuboardResponse<List<ClusterSyncDataCount>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes",
+      "operationId": "podCountOnNodes",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "统计每个节点上容器组的数量",
+      "returnType": "KuboardResponse<List<PodCountOnNode>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "nodeName",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes",
+      "operationId": "requestOnNodes",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "按节点聚合容器组的资源请求量（CPU 毫核 / 内存字节）与容器组数",
+      "returnType": "KuboardResponse<List<NodeRequestOnNode>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "nodeName",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/node-summary",
+      "operationId": "nodeSummary",
+      "controller": "ClusterCacheController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "节点聚合：集群级 allocatable / 就绪 / 封禁汇总；includeNodes=true 时附带 slim 节点投影（池视图用）",
+      "returnType": "KuboardResponse<KuboardNodeSummary>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "includeNodes",
+          "in": "query",
+          "type": "boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/nodes",
+      "operationId": "nodes",
+      "controller": "MetricsServerController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "查询 metrics-server 节点实时用量（fallback 路径，Prometheus 不可用时）",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods",
+      "operationId": "pods",
+      "controller": "MetricsServerController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "查询 metrics-server Pod 实时用量（fallback 路径，Prometheus 不可用时）",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard",
+      "operationId": "dashboard",
+      "controller": "MetricsServerController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "查询 kuboard/metrics-scraper 的 30 分钟历史曲线（dashboard API，恢复 metrics-scraper 时代机制）",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "targetType",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "metric",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/location",
+      "operationId": "location",
+      "controller": "PrometheusController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "解析指定集群的 Prometheus Service 位置（namespace/name/port）",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range",
+      "operationId": "queryRange",
+      "controller": "PrometheusController",
+      "tag": "ClusterCache",
+      "summary": "",
+      "description": "执行 Prometheus 范围查询（/api/v1/query_range），返回归一化后的样本列表",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "start",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "end",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "step",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/list-ingress-controllers",
+      "operationId": "listIngressControllers",
+      "controller": "IngressControllerRegistryController",
+      "tag": "ClusterCache",
+      "summary": "获取 Ingress Controller 候选列表",
+      "description": "获取 Ingress Controller 候选列表，供 IngressClass 表单控制器下拉使用",
+      "returnType": "KuboardResponse<ListIngressControllersResponse>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/cluster-cache/export",
+      "operationId": "export",
+      "controller": "ClusterCacheExportController",
+      "tag": "ClusterCacheExport",
+      "summary": "",
+      "description": "导出 CSV（当前筛选结果 / 全部）。首版支持 nodes / pods / deployments，上限 10,000 行；无权限的 scope 会被跳过并在响应头里计数",
+      "returnType": "ResponseEntity<StreamingResponseBody>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "KuboardExportRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "ANY",
+      "path": "/{path:[^\\\\.]*}",
+      "operationId": "redirect",
+      "controller": "SpaController",
+      "tag": "",
+      "summary": "",
+      "description": "",
+      "returnType": "String",
+      "params": []
+    },
+    {
+      "method": "ANY",
+      "path": "/audit/event",
+      "operationId": "redirectAuditEvent",
+      "controller": "SpaController",
+      "tag": "",
+      "summary": "",
+      "description": "",
+      "returnType": "String",
+      "params": []
+    },
+    {
+      "method": "ANY",
+      "path": "/helm/**",
+      "operationId": "redirectHelm",
+      "controller": "SpaController",
+      "tag": "",
+      "summary": "",
+      "description": "",
+      "returnType": "String",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/health.kuboard.cn/v4/diagnostics",
+      "operationId": "getDiagnostics",
+      "controller": "DiagnosticsController",
+      "tag": "Diagnostics",
+      "summary": "获取平台健康诊断快照",
+      "description": "聚合集群同步状态、缓存健康、菜单/授权缓存陈旧度、License 与平台自身运行状况，并给出已判定的问题清单与建议的一键修复动作。",
+      "returnType": "KuboardResponse<KuboardDiagnostics>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/health.kuboard.cn/v4/diagnostics/actions",
+      "operationId": "executeAction",
+      "controller": "DiagnosticsController",
+      "tag": "Diagnostics",
+      "summary": "执行一键修复动作",
+      "description": "action 取值：cache-evict（target = menu / authority / all）、cluster-sync-restart（clusterId）、cluster-ping（clusterId）、stale-cleanup（clusterId / apiGroup / resource：分批清理该任务主表的快照外残留，可重复执行）、oidc-probe（可选 origin：当前访问地址，用于自检 OIDC 配置）、container-transfer-probe（clusterId / namespace / pod 必填，container / dir / sizeBytes 可选，用于判断容器文件上传失败的层次：镜像缺 dd / 目录不可写 / 集群 exec 通道不稳定）。",
+      "returnType": "KuboardResponse<KuboardDiagnosticsActionResult>",
+      "params": [
+        {
+          "name": "body",
+          "in": "query",
+          "type": "Map<String, Object>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/health.kuboard.cn/v4/diagnostics/proxy-probe",
+      "operationId": "reportProxyProbe",
+      "controller": "DiagnosticsController",
+      "tag": "Diagnostics",
+      "summary": "上报反向代理探测结果",
+      "description": "由健康诊断页在浏览器里发起一次 WebSocket 握手后上报，用于判定反向代理是否正确转发了 WebSocket 升级头、是否把 /k8s-ws 路由到了后端。status 取值：ok / upgrade-lost / unreachable / auth-missing。",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "probe",
+          "in": "query",
+          "type": "KuboardDiagnosticsProxyProbe",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/health.kuboard.cn/v4/diagnostics/request-size-probe",
+      "operationId": "reportRequestSizeProbe",
+      "controller": "DiagnosticsController",
+      "tag": "Diagnostics",
+      "summary": "上报请求长度预算探测结果",
+      "description": "由健康诊断页在浏览器里把 request line 逐级撑长后上报，用于量出「反向代理 / 云 LB / 容器」三段中最严的那道长度上限（issue #697）。status 取值：ok / too-small / failed。",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "probe",
+          "in": "query",
+          "type": "KuboardDiagnosticsRequestSizeProbe",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-ws/reachability",
+      "operationId": "probeReachability",
+      "controller": "ProxyProbeController",
+      "tag": "Diagnostics",
+      "summary": "反向代理可达性探测",
+      "description": "返回 reachedBackend=true 表示请求已到达 Kuboard 后端，说明该路径的反向代理路由是通的；非本格式响应则说明请求未到达后端。",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-ws/request-size",
+      "operationId": "probeRequestSize",
+      "controller": "ProxyProbeController",
+      "tag": "Diagnostics",
+      "summary": "请求长度预算探测",
+      "description": "把 pad 拼进查询串以撑长 request line；返回 200 表示该长度被链路接受，400/414 表示超限。响应体固定，不含 pad 内容。",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+      "operationId": "listReleases",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "列出 Helm Release",
+      "description": "列出指定 namespace 的所有 Helm Release",
+      "returnType": "KuboardResponse<List<HelmReleaseSummary>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "operationId": "getRelease",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "获取 Release 详情",
+      "description": "获取指定 release 的详情信息",
+      "returnType": "KuboardResponse<HelmReleaseDetail>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/resources",
+      "operationId": "getReleaseResources",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "获取 Release 资源状态",
+      "description": "实时查询该 release 的 Pod / Deployment 状态",
+      "returnType": "KuboardResponse<List<HelmResourceStatus>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/managed-resources",
+      "operationId": "getManagedResources",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "获取 Release 管理的 K8s 对象",
+      "description": "基于 helm manifest 解析出该 release 管理的全部 K8s 对象并查询实时状态",
+      "returnType": "KuboardResponse<List<HelmManagedResource>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions",
+      "operationId": "listRevisions",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "获取 Revision 历史",
+      "description": "获取指定 release 的 revision 历史列表",
+      "returnType": "KuboardResponse<List<HelmReleaseRevision>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/values",
+      "operationId": "getValues",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "获取 Revision Values",
+      "description": "获取指定 revision 的 values 内容",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "in": "path",
+          "type": "int",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/manifest",
+      "operationId": "getManifest",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "获取 Revision Manifest",
+      "description": "获取指定 revision 的 manifest 内容",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "in": "path",
+          "type": "int",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/notes",
+      "operationId": "getNotes",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "获取 Revision Notes",
+      "description": "获取指定 revision 的 notes 内容",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "in": "path",
+          "type": "int",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/events",
+      "operationId": "streamEvents",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "SSE 事件流",
+      "description": "订阅 release 状态变更的 SSE 事件流，传入 sessionId 以获取异步操作的实时进度",
+      "returnType": "SseEmitter",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "sessionId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+      "operationId": "install",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "安装 Release",
+      "description": "安装新的 Helm Release",
+      "returnType": "KuboardResponse<Map<String, String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HelmInstallRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/chart-upload",
+      "operationId": "uploadChart",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "上传离线 Chart 包",
+      "description": "上传 .tgz / .tar.gz 文件，校验合法性后返回 chartUploadId",
+      "returnType": "KuboardResponse<HelmChartUploadService.UploadResult>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "file",
+          "in": "query",
+          "type": "MultipartFile",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "operationId": "upgrade",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "升级 Release",
+      "description": "升级指定的 Helm Release",
+      "returnType": "KuboardResponse<Map<String, String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HelmInstallRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/rollback",
+      "operationId": "rollback",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "回滚 Release",
+      "description": "回滚指定的 Helm Release 到指定 revision",
+      "returnType": "KuboardResponse<Map<String, String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HelmRollbackRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "operationId": "uninstall",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "卸载 Release",
+      "description": "卸载指定的 Helm Release",
+      "returnType": "KuboardResponse<Map<String, String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/sessions/{sessionId}/cancel",
+      "operationId": "cancel",
+      "controller": "HelmController",
+      "tag": "Helm",
+      "summary": "取消 Helm 操作",
+      "description": "取消指定 sessionId 对应的 helm 操作（install/upgrade/rollback/uninstall），强制终止子进程（SIGKILL），推送 CANCELED 事件",
+      "returnType": "KuboardResponse<CancelResponse>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "sessionId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos",
+      "operationId": "listRepos",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<List<HelmChartRepo>>>",
+      "params": [
+        {
+          "name": "userRole",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos",
+      "operationId": "createRepo",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HelmCreateRepoRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+      "operationId": "updateRepo",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HelmUpdateRepoRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+      "operationId": "deleteRepo",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<Object>>",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}/refresh",
+      "operationId": "refreshRepo",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<HelmChartRepo>>",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts",
+      "operationId": "listCharts",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<List<HelmChartSummary>>>",
+      "params": [
+        {
+          "name": "keyword",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "repoName",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/versions",
+      "operationId": "listVersions",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<List<HelmChartVersion>>>",
+      "params": [
+        {
+          "name": "repo",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme",
+      "operationId": "readMe",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<String>>",
+      "params": [
+        {
+          "name": "repo",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/values",
+      "operationId": "values",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<String>>",
+      "params": [
+        {
+          "name": "repo",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/charts/{repo}/{name}/values-schema",
+      "operationId": "getValuesSchema",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "获取 Chart Values Schema",
+      "description": "获取指定 chart 的 values.schema.json（JSON Schema draft-07），chart 无 schema 或 helm < 3.8 时返回 null",
+      "returnType": "ResponseEntity<KuboardResponse<String>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "repo",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info",
+      "operationId": "chartInfo",
+      "controller": "HelmMarketController",
+      "tag": "HelmMarket",
+      "summary": "获取 Chart.yaml 完整元信息",
+      "description": "",
+      "returnType": "ResponseEntity<KuboardResponse<HelmChartInfo>>",
+      "params": [
+        {
+          "name": "repo",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-api/{clusterId}/**",
+      "operationId": "get",
+      "controller": "KubeApiController",
+      "tag": "ClusterKubernetesApiProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<ResponseBodyEmitter>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/k8s-api/{clusterId}/**",
+      "operationId": "delete",
+      "controller": "KubeApiController",
+      "tag": "ClusterKubernetesApiProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "byte[]",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/k8s-api/{clusterId}/**",
+      "operationId": "post",
+      "controller": "KubeApiController",
+      "tag": "ClusterKubernetesApiProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "byte[]",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "body",
+          "in": "query",
+          "type": "byte[]",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/k8s-api/{clusterId}/**",
+      "operationId": "put",
+      "controller": "KubeApiController",
+      "tag": "ClusterKubernetesApiProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "byte[]",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "body",
+          "in": "query",
+          "type": "byte[]",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/k8s-api/{clusterId}/**",
+      "operationId": "patch",
+      "controller": "KubeApiController",
+      "tag": "ClusterKubernetesApiProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "byte[]",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "body",
+          "in": "query",
+          "type": "byte[]",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/k8s.kuboard.cn/v4/list-nodes",
+      "operationId": "listNodes",
+      "controller": "NodeInfoController",
+      "tag": "ListK8sNodes",
+      "summary": "",
+      "description": "",
+      "returnType": "Map<String, Object>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "apiGroup",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "resource",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resourceName",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+      "operationId": "updateImageTag",
+      "controller": "CdController",
+      "tag": "CdApi",
+      "summary": "更新指定工作负载的镜像标签",
+      "description": "此接口可用于更新指定工作负载的镜像标签，支持的工作负载类型包括：deployments / daemonsets / statefulsets。<br>\\n需要同时具备 kuboard 级别 cd.kuboard.cn/update-image-tag 权限以及 namespace 级别对应 workload 的权限。<br>\\n例如，如果假设某个 Deployment 在集群 1c2v4oylSxO 的名称空间 test 下，如果使用此接口更新该 Deployment 的镜像，需要同时具备如下两个权限：<br>\\n<li>kuboard 级别 cd.kuboard.cn/update-image-tag 的创建权限</li>\\n<li>集群 1c2v4oylSxO/名称空间 test 对应的名称空间级别 apps/deployments 的修改权限</li>\\n\\n",
+      "returnType": "KuboardResponse<?>",
+      "params": [
+        {
+          "name": "req",
+          "in": "query",
+          "type": "UpdateImageTagRequest",
+          "required": true
+        },
+        {
+          "name": "dryRun",
+          "in": "query",
+          "type": "Boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/cd.kuboard.cn/v4/restart-workload",
+      "operationId": "restartWorkload",
+      "controller": "CdController",
+      "tag": "CdApi",
+      "summary": "重启指定的工作负载",
+      "description": "此接口可用于重启指定的工作负载，支持的工作负载类型包括：deployments / daemonsets / statefulsets。<br>\\n需要同时具备 kuboard 级别 cd.kuboard.cn/restart-workload 权限以及 namespace 级别对应 workload 的权限。<br>\\n例如，如果假设某个 Deployment 在集群 1c2v4oylSxO 的名称空间 test 下，如果使用此接口更新该 Deployment 的镜像，需要同时具备如下两个权限：<br>\\n<li>kuboard 级别 cd.kuboard.cn/restart-workload 的创建权限</li>\\n<li>集群 1c2v4oylSxO/名称空间 test 对应的名称空间级别 apps/deployments 的修改权限</li>\\n\\n",
+      "returnType": "KuboardResponse<?>",
+      "params": [
+        {
+          "name": "req",
+          "in": "query",
+          "type": "RestartWorkloadRequest",
+          "required": true
+        },
+        {
+          "name": "dryRun",
+          "in": "query",
+          "type": "Boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-download/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "operationId": "download",
+      "controller": "K8sFileDownloadController",
+      "tag": "容器文件下载",
+      "summary": "下载容器内文件（流式）",
+      "description": "以 chunked 响应流式返回文件内容，避免浏览器把整份文件留在内存中。查询参数 access_token 用于浏览器原生下载时的认证。",
+      "returnType": "ResponseEntity<StreamingResponseBody>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "pod",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "container",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "path",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HttpServletRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "HEAD",
+      "path": "/k8s-download/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "operationId": "probe",
+      "controller": "K8sFileDownloadController",
+      "tag": "容器文件下载",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<Void>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "pod",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-proxy/{clusterId}/api/v1/namespaces/{namespace}/{resource}/{name}/proxy-discover/{port}",
+      "operationId": "proxyDiscover",
+      "controller": "KuboardProxyController",
+      "tag": "ClusterKuboardProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardProxyDiscoveryResult",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "port",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "operationId": "get",
+      "controller": "KuboardProxyController",
+      "tag": "ClusterKuboardProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "protocol",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "port",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "path",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "method",
+          "in": "query",
+          "type": "HttpMethod",
+          "required": true
+        },
+        {
+          "name": "requestBody",
+          "in": "query",
+          "type": "byte[]",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "operationId": "post",
+      "controller": "KuboardProxyController",
+      "tag": "ClusterKuboardProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "protocol",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "port",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "path",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "method",
+          "in": "query",
+          "type": "HttpMethod",
+          "required": true
+        },
+        {
+          "name": "requestBody",
+          "in": "query",
+          "type": "byte[]",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "operationId": "patch",
+      "controller": "KuboardProxyController",
+      "tag": "ClusterKuboardProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "protocol",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "port",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "path",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "method",
+          "in": "query",
+          "type": "HttpMethod",
+          "required": true
+        },
+        {
+          "name": "requestBody",
+          "in": "query",
+          "type": "byte[]",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "operationId": "delete",
+      "controller": "KuboardProxyController",
+      "tag": "ClusterKuboardProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "protocol",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "port",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "path",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "method",
+          "in": "query",
+          "type": "HttpMethod",
+          "required": true
+        },
+        {
+          "name": "requestBody",
+          "in": "query",
+          "type": "byte[]",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "operationId": "put",
+      "controller": "KuboardProxyController",
+      "tag": "ClusterKuboardProxy",
+      "summary": "",
+      "description": "",
+      "returnType": "void",
+      "params": [
+        {
+          "name": "clusterIdOrName",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "resource",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "name",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "protocol",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "port",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "path",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "method",
+          "in": "query",
+          "type": "HttpMethod",
+          "required": true
+        },
+        {
+          "name": "requestBody",
+          "in": "query",
+          "type": "byte[]",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/node-shell/start",
+      "operationId": "start",
+      "controller": "NodeShellController",
+      "tag": "NodeShell",
+      "summary": "启动 Node Shell",
+      "description": "在目标 Node 上创建特权 Debug Pod，同步轮询至 Ready，返回 exec URL",
+      "returnType": "ResponseEntity<KuboardResponse<StartNodeShellResult>>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "StartNodeShellRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/cluster.kuboard.cn/v4/node-shell/{podName}",
+      "operationId": "cleanup",
+      "controller": "NodeShellController",
+      "tag": "NodeShell",
+      "summary": "清理 Node Shell",
+      "description": "删除 Node Shell Pod 并注销 session",
+      "returnType": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
+      "params": [
+        {
+          "name": "podName",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/cluster.kuboard.cn/v4/node-shell",
+      "operationId": "listActive",
+      "controller": "NodeShellController",
+      "tag": "NodeShell",
+      "summary": "列取活跃 Shell",
+      "description": "按集群和节点查询活跃的 Node Shell session 列表",
+      "returnType": "ResponseEntity<KuboardResponse<List<NodeShellListItem>>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "node",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/cluster.kuboard.cn/v4/pods/ephemeral-containers",
+      "operationId": "injectDebugContainer",
+      "controller": "PodDebugContainerController",
+      "tag": "PodDebugContainer",
+      "summary": "注入调试容器",
+      "description": "对运行中的 Pod 通过 ephemeralcontainers subresource 注入调试容器",
+      "returnType": "ResponseEntity<KuboardResponse<Map<String, Object>>>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "DebugContainerRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/k8s-upload/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "operationId": "upload",
+      "controller": "K8sFileUploadController",
+      "tag": "容器文件上传",
+      "summary": "上传文件到容器",
+      "description": "请求体即文件内容（Content-Type: application/octet-stream），支持通过 offset + resumePath 参数从容器内已写入的位置续传（先写隐藏临时文件、写满才改名成目标文件）。成功返回写入字节数；失败返回 502/504 并在 data 中带原因与 resumeFrom / resumePath。",
+      "returnType": "ResponseEntity<Map<String, Object>>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "pod",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "container",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "path",
+          "in": "query",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "type": "long",
+          "required": true
+        },
+        {
+          "name": "resumePath",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HttpServletRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "HEAD",
+      "path": "/k8s-upload/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "operationId": "probe",
+      "controller": "K8sFileUploadController",
+      "tag": "容器文件上传",
+      "summary": "",
+      "description": "",
+      "returnType": "ResponseEntity<Void>",
+      "params": [
+        {
+          "name": "clusterId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "pod",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/k8s/**",
+      "operationId": "forwardK8sVue",
+      "controller": "VueController",
+      "tag": "",
+      "summary": "",
+      "description": "",
+      "returnType": "ModelAndView",
+      "params": [
+        {
+          "name": "model",
+          "in": "query",
+          "type": "ModelMap",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/**",
+      "operationId": "forwardAuthVue",
+      "controller": "VueController",
+      "tag": "",
+      "summary": "",
+      "description": "",
+      "returnType": "ModelAndView",
+      "params": [
+        {
+          "name": "model",
+          "in": "query",
+          "type": "ModelMap",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/license.kuboard.cn/v4/license",
+      "operationId": "listLicenses",
+      "controller": "LicenseController",
+      "tag": "License",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardPage<KuboardLicense>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "statuses",
+          "in": "query",
+          "type": "List<KuboardLicenseStatusEnum>",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/license.kuboard.cn/v4/license/{uid}",
+      "operationId": "getLicenseById",
+      "controller": "LicenseController",
+      "tag": "License",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardLicense>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/license.kuboard.cn/v4/license",
+      "operationId": "importLicense",
+      "controller": "LicenseController",
+      "tag": "License",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardLicense>",
+      "params": [
+        {
+          "name": "license",
+          "in": "query",
+          "type": "KuboardLicense",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/license.kuboard.cn/v4/license/{uid}",
+      "operationId": "deleteLicenseById",
+      "controller": "LicenseController",
+      "tag": "License",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Void>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login",
+      "operationId": "login",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "登录接口",
+      "returnType": "KuboardResponse<KuboardLoginResponse>",
+      "params": [
+        {
+          "name": "loginRequest",
+          "in": "query",
+          "type": "KuboardLoginRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-refresh-token",
+      "operationId": "loginRefreshToken",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "更新 Token",
+      "returnType": "KuboardResponse<KuboardLoginResponse>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/logout",
+      "operationId": "logout",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "登出接口",
+      "returnType": "void",
+      "params": [
+        {
+          "name": "authentication",
+          "in": "query",
+          "type": "Authentication",
+          "required": true
+        },
+        {
+          "name": "request",
+          "in": "query",
+          "type": "HttpServletRequest",
+          "required": true
+        },
+        {
+          "name": "response",
+          "in": "query",
+          "type": "HttpServletResponse",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-menu",
+      "operationId": "getAuthorizedMenuList",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "查询当前登录用户的授权菜单列表以及授权规则",
+      "returnType": "KuboardResponse<KuboardMenu>",
+      "params": [
+        {
+          "name": "authentication",
+          "in": "query",
+          "type": "Authentication",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-password-policy",
+      "operationId": "getPasswordPolicy",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "查询当前密码策略，用户修改密码时，需要在前端使用该策略对用户输入的新密码进行校验",
+      "returnType": "KuboardResponse<ConfigLoginPasswordPolicy>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-update-password",
+      "operationId": "updateUserPassword",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "修改当前登录用户的密码",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "password",
+          "in": "query",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-update-profile",
+      "operationId": "updateUserProfile",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "修改当前登录用户的个人信息，可以修改的字段包括 spec.fullName, spec.email",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "user",
+          "in": "query",
+          "type": "KuboardUser",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-get-profile",
+      "operationId": "getLoginUserProfile",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "查看当前登录用户的个人信息",
+      "returnType": "KuboardResponse<KuboardUser>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-list-user-group",
+      "operationId": "listLoginUserUserGroup",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "查看当前登录用户所属的用户分组",
+      "returnType": "KuboardResponse<KuboardPage<KuboardUserGroup>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "KuboardUserGroupStatusEnum",
+          "required": false
+        },
+        {
+          "name": "groupStatus",
+          "in": "query",
+          "type": "KuboardGroupStatusEnum",
+          "required": false
+        },
+        {
+          "name": "expiryStartDate",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "expiryEndDate",
+          "in": "query",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-todo-list",
+      "operationId": "listTodo",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<List<KuboardTodo>>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-backup-reminder/mute",
+      "operationId": "muteBackupReminder",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "静音配置备份提醒",
+      "description": "把当前用户的配置备份提醒静音到「当前时间 + 提醒周期」，静音期内不再产出该待办。",
+      "returnType": "KuboardResponse<Date>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-backup-reminder/status",
+      "operationId": "getBackupReminderStatus",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "查询配置备份提醒状态",
+      "description": "返回上次配置导出时间、距今天数、提醒周期、严重阈值、当前用户的静音截止时间。",
+      "returnType": "KuboardResponse<KuboardBackupReminderStatus>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-sync-degraded/mute",
+      "operationId": "muteSyncDegradedTodo",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "静音受限同步待办",
+      "description": "把当前用户的「受限同步」待办静音到「当前时间 + 静音天数」，静音期内不再产出该待办。",
+      "returnType": "KuboardResponse<Date>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-sync-failed/mute",
+      "operationId": "muteSyncFailedTodo",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "静音同步失败待办",
+      "description": "把当前用户的「同步失败」待办静音到「当前时间 + syncFailedTodoMuteDays 天」，静音期内不再产出该待办。",
+      "returnType": "KuboardResponse<Date>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-sync-failed/status",
+      "operationId": "getSyncFailedTodoStatus",
+      "controller": "LoginController",
+      "tag": "Login",
+      "summary": "查询同步失败待办状态",
+      "description": "返回开关、静音状态、当前可见的失败资源数，以及此刻是否会产出一条聚合待办。",
+      "returnType": "KuboardResponse<KuboardSyncFailedTodoStatus>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "operationId": "getEnroll",
+      "controller": "LoginControllerMfa",
+      "tag": "LoginMfa",
+      "summary": "",
+      "description": "获取 MFA 注册信息（secret、otpauth URI、恢复码）",
+      "returnType": "KuboardResponse<MfaEnrollmentResponse>",
+      "params": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "operationId": "postEnroll",
+      "controller": "LoginControllerMfa",
+      "tag": "LoginMfa",
+      "summary": "",
+      "description": "确认 MFA 绑定（校验 TOTP 码后写入 secret）",
+      "returnType": "KuboardResponse<MfaEnrollmentResponse>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "LoginControllerMfa.MfaEnrollRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "operationId": "deleteEnroll",
+      "controller": "LoginControllerMfa",
+      "tag": "LoginMfa",
+      "summary": "",
+      "description": "解绑 MFA（需要当前密码二次确认）",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "LoginControllerMfa.MfaUnbindRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate",
+      "operationId": "postLoginMfaRecoveryCodesRegenerate",
+      "controller": "LoginControllerMfa",
+      "tag": "LoginMfa",
+      "summary": "",
+      "description": "重新生成恢复码（需要 TOTP 或现有恢复码验证）",
+      "returnType": "KuboardResponse<MfaRecoveryCodesResponse>",
+      "params": [
+        {
+          "name": "request",
+          "in": "query",
+          "type": "RegenerateRecoveryCodesRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "operationId": "createUserKeySecret",
+      "controller": "UserKeySecretController",
+      "tag": "LoginUserKeySecret",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "userKeySecret",
+          "in": "query",
+          "type": "KuboardUserKeySecret",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "operationId": "listUserKeySecret",
+      "controller": "UserKeySecretController",
+      "tag": "LoginUserKeySecret",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardPage<KuboardUserKeySecret>>",
+      "params": [
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "description",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "KuboardUserKeySecretStatusEnum",
+          "required": false
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+      "operationId": "getUserKeySecretByUid",
+      "controller": "UserKeySecretController",
+      "tag": "LoginUserKeySecret",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardUserKeySecret>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+      "operationId": "updateUserKeySecret",
+      "controller": "UserKeySecretController",
+      "tag": "LoginUserKeySecret",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "userKeySecret",
+          "in": "query",
+          "type": "KuboardUserKeySecret",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}/status",
+      "operationId": "updateUserKeySecretStatus",
+      "controller": "UserKeySecretController",
+      "tag": "LoginUserKeySecret",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "type": "KuboardUserKeySecretStatus",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "operationId": "deleteUserKeySecretByUid",
+      "controller": "UserKeySecretController",
+      "tag": "LoginUserKeySecret",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<Integer>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "query",
+          "type": "List<String>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans",
+      "operationId": "listPlans",
+      "controller": "ChangePlanController",
+      "tag": "ChangePlan",
+      "summary": "列出变更待审批 plans",
+      "description": "按 status / planId / clientName / taskId / clusterId / namespace / dangerLevel / keyword / expiresWithinMinutes 过滤，分页返回当前用户可见的 plans",
+      "returnType": "Map<String, Object>",
+      "params": [
+        {
+          "name": "status",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "planId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "clientName",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "taskId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "clusterId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "namespace",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "dangerLevel",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "keyword",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "expiresWithinMinutes",
+          "in": "query",
+          "type": "Integer",
+          "required": false
+        },
+        {
+          "name": "pageNum",
+          "in": "query",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "pageSize",
+          "in": "query",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "sortBy",
+          "in": "query",
+          "type": "String",
+          "required": false
+        },
+        {
+          "name": "sortOrder",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/task-summary",
+      "operationId": "taskSummary",
+      "controller": "ChangePlanController",
+      "tag": "ChangePlan",
+      "summary": "任务分组摘要",
+      "description": "按 clientTaskId 聚合当前用户的 plan：待批数 / 未决数 / 冲突数 / 最早过期时间 / planId 列表；未传 taskId 的 plan 归入 taskId=null 的未分组",
+      "returnType": "List<Map<String, Object>>",
+      "params": [
+        {
+          "name": "status",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+      "operationId": "getPlan",
+      "controller": "ChangePlanController",
+      "tag": "ChangePlan",
+      "summary": "获取 plan 详情",
+      "description": "返回指定 planId 的完整 plan（含所有 steps）；仅 plan 所属用户可查看，其它用户返回 403",
+      "returnType": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/approve",
+      "operationId": "approvePlan",
+      "controller": "ChangePlanController",
+      "tag": "ChangePlan",
+      "summary": "批准 plan",
+      "description": "批准全部或部分 step，生成一次性 approvalToken 供 agent apply；PARTIAL_APPLIED 为终态（续批已禁用），拒绝审批",
+      "returnType": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "body",
+          "in": "query",
+          "type": "ChangePlanController.ApproveRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/reject",
+      "operationId": "rejectPlan",
+      "controller": "ChangePlanController",
+      "tag": "ChangePlan",
+      "summary": "拒绝 plan",
+      "description": "拒绝 pending plan，标记为 REJECTED 终态",
+      "returnType": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "body",
+          "in": "query",
+          "type": "ChangePlanController.RejectRequest",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+      "operationId": "deletePlan",
+      "controller": "ChangePlanController",
+      "tag": "ChangePlan",
+      "summary": "删除 plan",
+      "description": "物理删除 CANCELED / REJECTED / EXPIRED 终态 plan（不可恢复）",
+      "returnType": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/rollback",
+      "operationId": "rollbackPlan",
+      "controller": "ChangePlanController",
+      "tag": "ChangePlan",
+      "summary": "回滚已 apply 的 step",
+      "description": "把 PARTIAL_APPLIED / APPLIED plan 中携带 beforeObj 快照的 apply_k8s step 恢复到 apply 前状态（GA 清单 #10）",
+      "returnType": "Map<String, Object>",
+      "params": [
+        {
+          "name": "planId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/mcp-subscriptions/{subscriptionId}",
+      "operationId": "subscribeSse",
+      "controller": "McpResourceSubscriptionSseController",
+      "tag": "",
+      "summary": "",
+      "description": "",
+      "returnType": "SseEmitter",
+      "params": [
+        {
+          "name": "subscriptionId",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "sessionId",
+          "in": "query",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disableable",
+      "operationId": "getDisableable",
+      "controller": "K8sResourceController",
+      "tag": "K8sResource",
+      "summary": "查询可禁用资源清单",
+      "description": "返回全量可禁用资源清单 + 当前禁用状态。",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/menu-tree",
+      "operationId": "getMenuTree",
+      "controller": "K8sResourceController",
+      "tag": "K8sResource",
+      "summary": "查询全量菜单树",
+      "description": "返回全量菜单树（与左侧菜单栏一致），每个节点附加 disable 标注。",
+      "returnType": "KuboardResponse<List<MenuTreeNode>>",
+      "params": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disabled",
+      "operationId": "updateDisabled",
+      "controller": "K8sResourceController",
+      "tag": "K8sResource",
+      "summary": "更新禁用资源列表",
+      "description": "更新被禁用的 K8s 资源 key 列表（格式 apiGroup/resource）。",
+      "returnType": "KuboardResponse<Map<String, Object>>",
+      "params": [
+        {
+          "name": "body",
+          "in": "query",
+          "type": "Map<String, List<String>>",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/config.kuboard.cn/v4/system-config",
+      "operationId": "listSystemConfigs",
+      "controller": "SystemConfigController",
+      "tag": "SystemConfig",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<List<KuboardSystemConfig>>",
+      "params": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+      "operationId": "getSystemConfigsById",
+      "controller": "SystemConfigController",
+      "tag": "SystemConfig",
+      "summary": "",
+      "description": "",
+      "returnType": "KuboardResponse<KuboardSystemConfig>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        }
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+      "operationId": "updateSystemConfigById",
+      "controller": "SystemConfigController",
+      "tag": "SystemConfig",
+      "summary": "",
+      "description": "修改修改系统参数",
+      "returnType": "KuboardResponse<String>",
+      "params": [
+        {
+          "name": "uid",
+          "in": "path",
+          "type": "String",
+          "required": true
+        },
+        {
+          "name": "config",
+          "in": "query",
+          "type": "KuboardSystemConfig",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "mcpTools": [
+    {
+      "name": "list_clusters",
+      "description": "列出当前用户可访问的所有 K8s 集群"
+    },
+    {
+      "name": "list_namespaces",
+      "description": "列出指定集群的命名空间"
+    },
+    {
+      "name": "list_custom_resources",
+      "description": "列出指定 CRD 类型的自定义资源实例（依赖集群同步状态）"
+    },
+    {
+      "name": "diagnose_workload",
+      "description": "对一个 K8s 工作负载做组合诊断：汇总对象状态、Pod 明细、Event、Prometheus 指标与审计变更史，返回「结论 + 证据链」。只读，不产生任何变更。Prometheus 未配置或不可达时会自动跳过指标证据。示例：diagnose_workload(clusterId=\"kuboard-dev-128\", namespace=\"default\", name=\"nginx\")"
+    },
+    {
+      "name": "list_events",
+      "description": "列出指定集群下事件（namespace 可选；不指定或为空时返回该集群所有命名空间的事件）"
+    },
+    {
+      "name": "list_k8s",
+      "description": "列出指定 K8s 资源（按 clusterId / apiGroup / resource / namespace 过滤，支持 fieldSelector / labelSelector）。支持所有已注册的 K8s 资源类型，自动分流：cacheable 资源走缓存，非 cacheable 资源直查 apiserver。按 Pod IP 定位 Pod 的标准用法：list_k8s(clusterId=\"c1\", apiGroup=\"\", resource=\"pods\", fieldSelector=\"status.podIP=10.244.3.5\")；不传 namespace 表示当前用户被授权的全部命名空间，无需逐个命名空间遍历。pods 的 status.podIP / spec.nodeName / metadata.name 由缓存精确匹配（快）；其它 selector 透传 apiserver（需指定 namespace 或集群级 list 权限）。默认返回 50 条（limit 可调，上限 500）。分页能力按路径不同：直查路径 meta.truncated=true 时用 meta.continueToken 继续翻页；缓存路径不分页（也不接受 continueToken），meta.truncated=true 时按 meta.nextAction 收敛（increase-limit：把 limit 放大到 total，上限 500；narrow-filter：用 namespace / fieldSelector 收窄范围）。示例：list_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\")"
+    },
+    {
+      "name": "get_k8s",
+      "description": "获取单个 K8s 资源详情。与 list_k8s 同样的 capability 分流。示例：get_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\")"
+    },
+    {
+      "name": "apply_k8s",
+      "description": "应用 K8s YAML（支持 create/update，dryRun 模式可预览）。自动探测现有资源：GET 200 → PUT（更新），GET 404 → POST（创建）。dryRun=true 时通过 ?dryRun=All 透传 apiserver，1.18+ 集群返回 virtual-write 状态。参数 apiGroup / resource / namespace 与 YAML 中 apiVersion / kind / metadata.namespace 必须一致，不一致返回 422。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"apply_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：apply_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", yaml=\"apiVersion: v1\\nkind: ConfigMap\\nmetadata:\\n  name: test-cm\\n  namespace: default\\ndata:\\n  key: value\\n\", dryRun=true)"
+    },
+    {
+      "name": "patch_k8s",
+      "description": "RFC 6902 JSON Patch 修改 K8s 资源字段（dryRun 模式可预览）。patches 为 JSON Patch 操作数组，如 [{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}]。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"patch_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：patch_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"apps\", resource=\"deployments\", namespace=\"default\", name=\"nginx\", patches=[{\"op\":\"replace\",\"path\":\"/spec/replicas\",\"value\":5}], dryRun=true)"
+    },
+    {
+      "name": "delete_k8s",
+      "description": "删除单个 K8s 资源（dryRun 模式可预览）。不存在时幂等返回成功。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", name=\"test-cm\", dryRun=true)"
+    },
+    {
+      "name": "delete_k8s_collection",
+      "description": "删除整个 K8s resource collection（HIGH 危险度，需走 plan 审批）。propagationPolicy 可选：Background（默认）/ Foreground / Orphan。删除 PVC collection 时建议显式传 Foreground 避免孤儿 PVC。labelSelector / fieldSelector 可选：只删除匹配对象（K8s delete-collection 原生查询参数，等价 kubectl -l）。注意：不传 selector 时删除的是 namespace 内整个资源集合。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"delete_k8s_collection\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：delete_k8s_collection(clusterId=\"kuboard-dev-128\", apiGroup=\"\", resource=\"configmaps\", namespace=\"default\", dryRun=true)"
+    },
+    {
+      "name": "get_node_metrics",
+      "description": "查询节点 CPU / 内存实时用量（通过 metrics-server）。示例：get_node_metrics(clusterId=\"kuboard-dev-128\", name=\"node-1\")"
+    },
+    {
+      "name": "get_pod_metrics",
+      "description": "查询 Pod CPU / 内存实时用量（通过 metrics-server）。示例：get_pod_metrics(clusterId=\"kuboard-dev-128\", namespace=\"default\", name=\"pod-1\")"
+    },
+    {
+      "name": "drain_node",
+      "description": "节点排水：将节点标记为不可调度（cordon），然后驱逐该节点上的所有 Pod。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"drain_node\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：drain_node(clusterId=\"kuboard-dev-128\", nodeName=\"worker-1\", gracePeriodSeconds=30, force=false, dryRun=false)"
+    },
+    {
+      "name": "evict_pod",
+      "description": "驱逐 Pod（Eviction 子资源）。自动探测 K8s API preferredVersion（policy/v1 或 policy/v1beta1）。危险度 HIGH，需走 plan 审批。支持 dryRun 模式。如需纳入审批流，请先调用 create_plan → append_step_to_plan(tool=\"evict_pod\", args, description) → finalize_plan → 用户审批 → apply_plan(planId, approvalToken)。示例：evict_pod(clusterId=\"kuboard-dev-128\", namespace=\"default\", podName=\"nginx-1\", gracePeriodSeconds=30, force=false, dryRun=false)"
+    },
+    {
+      "name": "create_plan",
+      "description": "创建一个空的变更待审批 plan（CREATED 状态，UI 不可见、不可审批）。为减少用户审批次数，建议将同一意图下的多个对象变更聚合到一个 plan：先调用 create_plan 获取 planId → 多次 append_step_to_plan(planId, ...) → 完成后调用 finalize_plan(planId) 让用户审批。参数 description 是给审批者看的操作目的说明，必须简明扼要。可选参数 taskId 用来标记「这是哪个对话 / 任务」：建议每个对话生成一个固定值（[A-Za-z0-9._-]{1,64}，如 UUID）并在该对话的所有调用中复用 —— 之后可用 list_plan_events(scope=task, taskId=同一个值) 只接收本对话的结果，apply 时也必须带同一个 taskId（防跨会话误执行）。"
+    },
+    {
+      "name": "append_step_to_plan",
+      "description": "把一个待变更的 K8s 对象追加到现有 CREATED plan。每次调用前必须先调用 create_plan 并拿到 planId。内部会先 dry-run 调用指定工具；dry-run 失败的对象不会进入 plan。同一 plan 下可多次调用本工具聚合多个对象。"
+    },
+    {
+      "name": "finalize_plan",
+      "description": "把 plan 从 CREATED 原子转 PENDING，并返回给用户看的审批提示。重要：返回后必须先把 userNotice 原样输出给用户（告知去 Kuboard「AI 变更审批」页面审批），然后按 nextAction 执行——type=loop 时立即循环调用 await_plan_result，直到 status 不再等于 until 指定的值，不要停下来询问用户。PENDING 的 plan 不能再 append_step_to_plan；如需追加对象请先 cancel 再重新 create_plan。返回体还会带 siblingPlans（同会话其它未决计划）、conflicts（与本计划改同一对象的其它计划）与 hint：conflicts 非空时应先按 hint 决策——能合并就合并成一个 plan 再重新提交，确实要分阶段执行才继续等待。"
+    },
+    {
+      "name": "get_plan_approve_status",
+      "description": "用户审批/拒绝 plan 后，agent 用本工具查询每个 step 的审批结果。对 partial-approve（部分批准）的 plan，返回哪些 step 被跳过（approved=false, status=SKIPPED），agent 可据此提醒用户关键对象未获批及其后果。"
+    },
+    {
+      "name": "apply_plan",
+      "description": "消费用户给定的 approvalToken 真正执行 plan 中的所有 step。planId 与 approvalToken 必须属于同一 plan（防止多 agent 误贴 token）。若 create_plan 时传了 taskId，本调用必须带同一个 taskId（否则 403 reason=task-mismatch）。应用成功后 plan 转 APPLIED；中途失败/中断后 plan 转 PARTIAL_APPLIED（终态，续 apply 已禁用——未执行的 step 需重新调用 create_plan 创建新 plan 后再走审批流程）。首个失败即停止，未执行 step 标 SKIPPED。"
+    },
+    {
+      "name": "await_plan_result",
+      "description": "阻塞等待审批结果（循环等待工具）。每次返回都带 nextAction，按其执行即可：type=loop → 立即再次调用本工具（timeoutSeconds 默认 25、最大 1800；sinceSeq 用返回的 latestSeq）；type=call_tool → 调用指定的下一个工具（通常是 apply_plan_after_approval）；type=stop → 汇报结果。timedOut=true 不是错误，不要因此向用户提问；status=APPROVED 时返回 approvalToken。每次返回都自带 planId 与 nextAction，无需记住上一步上下文。"
+    },
+    {
+      "name": "await_plan_results",
+      "description": "批量阻塞等待：一次传入 1-20 个已知 planId，其中任意一个获批或进入终态就返回，不必等待全部计划（谁先批先干谁）。整批只占 1 个等待者配额（与 await_plan_result 共享同一配额池）。每次返回都带 nextActions，按顺序执行：① 每个已获批计划（approvedPlanIds）→ 调 apply_plan_after_approval；② 仍有未决计划 → 按 loop 动作的 arguments（planIds + cursor）立即再调本工具；③ 全部终态（terminalPlans）→ stop，汇报结果。cursor 是上一次返回的 cursor（首次不传），用于只返回增量事件。timedOut=true 与 busy=true 都不是错误：timedOut 直接再调一次；busy 时改用 get_plan_approve_status 轮询。任一 planId 不存在或不属于当前用户时整体拒绝（不返回部分信息）。"
+    },
+    {
+      "name": "list_plan_events",
+      "description": "按游标拉取「权限范围内所有计划」的审批/执行事件（pull 模式，不依赖订阅推送）。用于「不预枚举 planId」的场景：先建立一个流，之后新建的计划会自动进入。scope=task（默认）只看本任务（需传 taskId，即 create_plan 时的同一个值）；scope=user 看当前用户全部计划（响应带 crossTaskWarning，可能包含其它会话的计划）。首次不传 cursor 从头拉（受保留期限制，默认 7 天）；之后原样回传返回的 nextCursor。hasMore=true 时立即用 nextCursor 再拉；truncatedBefore=true 表示 cursor 早于保留期起点，请改用 plan 状态（get_plan_approve_status）对齐。典型循环：list_plan_events → 处理 events → await_plan_events(nextCursor) → 回到 list。"
+    },
+    {
+      "name": "await_plan_events",
+      "description": "阻塞等待「作用域内出现任意新事件」，返回与 list_plan_events 相同的结构 + timedOut。scope=task（默认，需 taskId）| user（该用户全部计划）。等待期间新建并 finalize 的计划会自动出现在返回里（查询按 task，不按 ID 集合）。timedOut=true 不是错误：立即用返回的 nextCursor 再调一次（或改用 list_plan_events 轮询）。返回 events=[] 且 nextAction.type=loop 表示「刚被唤醒但事件还不可见（事务提交窗口）」，立即再调即可，不要当终止条件。busy=true 表示等待配额已满，改用 list_plan_events 轮询。"
+    },
+    {
+      "name": "apply_plan_after_approval",
+      "description": "审批通过后自动继续执行 plan。与 apply_plan 的区别仅在于 approvalToken 的来源：未显式传入时，由服务端读取该 plan 已审批的 token（owner 校验同 apply_plan），因此 await_plan_result 返回 APPROVED 后可直接调用本工具，无需人工复制 token。注意：系统配置关闭 autoContinueAfterApproval 时本工具**不接受**省略 token（必须由人工从 UI 复制后显式传入）。若 create_plan 时传了 taskId，本调用必须带同一个 taskId（否则 403 reason=task-mismatch）。底层仍是同一条一次性 token + CAS 消费路径：重复调用不会重复执行（已 APPLYING 返回 applying=true，已终态返回 alreadyApplied=true）。"
+    },
+    {
+      "name": "exec_pod",
+      "description": "在 Pod 容器内执行一条**只读**诊断命令，返回 stdout / stderr / 退出状态。命令会被包一层 /bin/sh -c，因此 ls、cat、grep、ps、env、df、free、journalctl 等常见用法都可用。安全限制：只允许单条简单命令，不允许 shell 元字符（; & | > < $ 等），且可执行文件必须在只读白名单内（正则请用 grep -e 而不是 |）。需要执行会改动状态的命令时，改用 exec_pod_change（走人工审批）。"
+    },
+    {
+      "name": "exec_pod_change",
+      "description": "在 Pod 容器内执行任意命令（含会改动状态的命令）。该工具受强制审批门保护：agent 不能直接调用，必须先 create_plan → append_step_to_plan(tool='exec_pod_change', args={clusterId,namespace,name,container,command}) → finalize_plan，由用户在 Kuboard UI 批准后才会真正执行。dryRun=true 时只做校验（权限 / 容器 / 命令解析），不执行命令。"
+    },
+    {
+      "name": "get_pod",
+      "description": "获取单个 Pod 的详细信息"
+    },
+    {
+      "name": "get_pod_logs",
+      "description": "获取 Pod 日志（tailLines 默认 100、上限 1000、timeout 10s；可选 container 指定多容器 Pod 中的某一容器；可选 previous=true 获取上一次重启前的日志；可选 sinceSeconds 仅返回最近 N 秒的日志）"
+    },
+    {
+      "name": "prometheus_query",
+      "description": "执行 Prometheus 瞬时查询（/api/v1/query）。示例：prometheus_query(clusterId=\"0074258dc89\", query=\"up\", time=\"2026-08-15T03:00:00Z\", timeout=\"30s\")"
+    },
+    {
+      "name": "prometheus_query_range",
+      "description": "执行 Prometheus 范围查询（/api/v1/query_range）。示例：prometheus_query_range(clusterId=\"0074258dc89\", query=\"up\", start=\"2026-08-15T00:00:00Z\", end=\"2026-08-15T03:00:00Z\", step=\"30s\", timeout=\"30s\")"
+    },
+    {
+      "name": "prometheus_label_values",
+      "description": "查询 Prometheus label 取值（/api/v1/label/{name}/values）。示例：prometheus_label_values(clusterId=\"0074258dc89\", label=\"namespace\", matchSeries=\"kube_pod_info\", timeout=\"30s\")"
+    },
+    {
+      "name": "prometheus_buildinfo",
+      "description": "查询 Prometheus 服务版本与健康信息（/api/v1/status/buildinfo）。示例：prometheus_buildinfo(clusterId=\"0074258dc89\", timeout=\"30s\")"
+    },
+    {
+      "name": "scale_workload",
+      "description": "缩放工作负载副本数（deployment / statefulset）。通过 PATCH /scale 子资源修改 spec.replicas。危险度 LOW。支持 dryRun 模式。示例：scale_workload(clusterId=\"1493857aab1\", namespace=\"default\", kind=\"deployment\", name=\"nginx\", replicas=3, dryRun=true)"
+    },
+    {
+      "name": "rollback_workload",
+      "description": "回滚工作负载到历史 revision（仅支持 deployment）。通过 POST /apis/apps/v1/namespaces/{ns}/deployments/{name}/rollback 实现。statefulset / daemonset 不支持（K8s 无原生 rollback 端点）。危险度 LOW。示例：rollback_workload(clusterId=\"1493857aab1\", namespace=\"default\", name=\"nginx\", revisionToRollback=2)"
+    },
+    {
+      "name": "get_workload_history",
+      "description": "获取工作负载的历史 revision 列表（通过列出 owned ReplicaSet）。按 creationTimestamp 倒序，revision 从 metadata.annotations[deployment.kubernetes.io/revision] 解析。危险度 LOW。示例：get_workload_history(clusterId=\"1493857aab1\", namespace=\"default\", kind=\"deployment\", name=\"nginx\")"
+    },
+    {
+      "name": "list_endpoints",
+      "description": "列出集群/命名空间的端点（Endpoints 或 EndpointSlice）。K8s >= 1.21 走 discovery.k8s.io/v1 EndpointSlice，< 1.21 降级到 v1/endpoints。危险度 LOW。示例：list_endpoints(clusterId=\"1493857aab1\", namespace=\"default\")"
+    },
+    {
+      "name": "check_permission",
+      "description": "检查当前用户在集群上对指定资源是否有权限（SelfSubjectAccessReview）。POST authorization.k8s.io/v1/selfsubjectaccessreviews。危险度 LOW。示例：check_permission(clusterId=\"1493857aab1\", apiGroup=\"apps\", resource=\"deployments\", verb=\"get\", namespace=\"default\")"
+    },
+    {
+      "name": "list_workloads",
+      "description": "列出指定集群/命名空间的工作负载（Deployment/StatefulSet/DaemonSet）"
+    },
+    {
+      "name": "get_workload",
+      "description": "获取单个 workload 的完整 YAML（Deployment/StatefulSet/DaemonSet）"
+    },
+    {
+      "name": "restart_workload",
+      "description": "重启 workload（Deployment/StatefulSet/DaemonSet）"
+    }
+  ]
+}
