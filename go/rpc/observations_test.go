@@ -61,3 +61,51 @@ func TestObserveDeployments(t *testing.T) {
 		t.Fatal("lost RPC status")
 	}
 }
+
+func TestDeploymentSnapshotMissingAndInvalidRows(t *testing.T) {
+	scope := DeploymentScope{
+		ClusterID: "cluster-1", ClusterName: "example", Namespace: "web",
+		Targets: map[string]string{"worker": "app", "api": "app", "cron": "app"},
+	}
+	item := &K8sCacheItem{Id: "sample-cache-id", ClusterId: "cluster-1", ClusterName: "example", PayloadJson: fixture}
+	page := &ListK8sObjectsResp{PageNum: 1, PageSize: 32}
+	r := sampleReader{t: t, page: page}
+	got, err := ObserveDeploymentSnapshot(t.Context(), r, scope)
+	if err != nil || len(got.Items) != 0 || strings.Join(got.Missing, ",") != "api,cron,worker" {
+		t.Fatal("empty cache should mark every target missing")
+	}
+	page.List, page.Total = []*K8sCacheItem{item}, 1
+	got, err = ObserveDeploymentSnapshot(t.Context(), r, scope)
+	if err != nil || len(got.Items) != 1 || got.Items["api"].ID != item.Id || strings.Join(got.Missing, ",") != "cron,worker" {
+		t.Fatal("valid rows and absent targets must stay distinct")
+	}
+	page.Total = 2
+	invalid := func(name string) {
+		t.Helper()
+		if res, err := ObserveDeploymentSnapshot(t.Context(), r, scope); res != nil || !errors.Is(err, ErrInvalidObservation) {
+			t.Fatalf("accepted %s as a partial snapshot", name)
+		}
+	}
+	invalid("truncated page")
+	peer := *item
+	peer.Id = "second-cache-id"
+	page.List = append(page.List, &peer)
+	payload := strings.NewReplacer("sample-cache-id", peer.Id, "api-123-xyz", "worker-123-xyz",
+		`"name":"api"`, `"name":"worker"`, "sample-uid", "worker-uid").Replace(fixture)
+	for _, change := range [][3]string{
+		{"worker-uid", "sample-uid", "duplicate UID"},
+		{"worker-123-xyz", "api-123-xyz", "duplicate Pod"},
+		{"1800000007", "1800000008", "mixed sample"},
+		{`"name":"worker"`, `"name":"api"`, "duplicate name"},
+		{`"name":"worker"`, `"name":"foreign"`, "unexpected target"},
+		{"worker-123-xyz", "", "malformed Pod"},
+	} {
+		peer.PayloadJson = strings.ReplaceAll(payload, change[0], change[1])
+		invalid(change[2])
+	}
+	peer.PayloadJson = payload
+	got, err = ObserveDeploymentSnapshot(t.Context(), r, scope)
+	if err != nil || len(got.Items) != 2 || got.Items["worker"].ID != peer.Id || strings.Join(got.Missing, ",") != "cron" {
+		t.Fatal("expected two validated targets and one missing target")
+	}
+}

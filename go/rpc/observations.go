@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 
 	"github.com/cloudwego/kitex/client/callopt"
 
@@ -57,6 +58,28 @@ var ErrInvalidObservation = errors.New("rpc: incomplete or unexpected deployment
 // returns one complete, bounded result keyed by Deployment name. It does not
 // retry with a broader query or another credential on older servers.
 func ObserveDeployments(ctx context.Context, cli DeploymentReader, scope DeploymentScope) (map[string]DeploymentObservation, error) {
+	snapshot, err := ObserveDeploymentSnapshot(ctx, cli, scope)
+	if err != nil {
+		return nil, err
+	}
+	if len(snapshot.Missing) != 0 {
+		return nil, ErrInvalidObservation
+	}
+	return snapshot.Items, nil
+}
+
+// DeploymentSnapshot separates absent targets from validated observations.
+// Missing is ordered by Deployment name. An absent target is never healthy.
+type DeploymentSnapshot struct {
+	Items   map[string]DeploymentObservation
+	Missing []string
+}
+
+// ObserveDeploymentSnapshot reads one bounded page for diagnostic displays.
+// Only an absent row can become Missing. An invalid row, unexpected workload,
+// duplicate, truncated page, or inconsistent sample rejects the entire page.
+// Use ObserveDeployments when all expected targets are required.
+func ObserveDeploymentSnapshot(ctx context.Context, cli DeploymentReader, scope DeploymentScope) (*DeploymentSnapshot, error) {
 	const size = 32
 	if cli == nil || scope.ClusterID == "" || scope.ClusterName == "" || scope.Namespace == "" ||
 		len(scope.Targets) == 0 || len(scope.Targets) > size {
@@ -74,11 +97,11 @@ func ObserveDeployments(ctx context.Context, cli DeploymentReader, scope Deploym
 	if err != nil {
 		return nil, err
 	}
-	if page == nil || page.PageNum != 1 || page.PageSize != size || len(page.List) != len(scope.Targets) || page.Total != int64(len(page.List)) {
+	if page == nil || page.PageNum != 1 || page.PageSize != size || len(page.List) > len(scope.Targets) || page.Total != int64(len(page.List)) {
 		return nil, ErrInvalidObservation
 	}
 	out := make(map[string]DeploymentObservation, len(page.List))
-	ids, pods := map[string]bool{}, map[string]bool{}
+	ids, uids, pods := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	var synced, observed int64
 	for _, item := range page.List {
 		if item == nil || item.Id == "" || ids[item.Id] || item.DeleteTime != "" || len(item.PayloadJson) > 128<<10 ||
@@ -100,9 +123,10 @@ func ObserveDeployments(ctx context.Context, cli DeploymentReader, scope Deploym
 		if json.Unmarshal([]byte(item.PayloadJson), &v) != nil || v.ID != item.Id || v.ClusterID != item.ClusterId ||
 			v.ClusterName != item.ClusterName || v.DeleteTime != nil || v.HealthValue != item.HealthValue ||
 			json.Unmarshal(v.Data, &obj) != nil || obj.Kind != "Deployment" || obj.APIVersion != "apps/v1" ||
-			obj.Metadata.Namespace != scope.Namespace || obj.Metadata.UID == "" || obj.Metadata.ResourceVersion == "" {
+			obj.Metadata.Namespace != scope.Namespace || obj.Metadata.UID == "" || uids[obj.Metadata.UID] || obj.Metadata.ResourceVersion == "" {
 			return nil, ErrInvalidObservation
 		}
+		uids[obj.Metadata.UID] = true
 		name, r := obj.Metadata.Name, v.Rollout
 		container, ok := scope.Targets[name]
 		if !ok || out[name].ID != "" || r.Schema != 1 || r.Container != container || r.SyncedAt <= 0 ||
@@ -119,5 +143,12 @@ func ObserveDeployments(ctx context.Context, cli DeploymentReader, scope Deploym
 		synced, observed = r.SyncedAt, r.ObservedAt
 		out[name] = v
 	}
-	return out, nil
+	snapshot := &DeploymentSnapshot{Items: out}
+	for name := range scope.Targets {
+		if _, ok := out[name]; !ok {
+			snapshot.Missing = append(snapshot.Missing, name)
+		}
+	}
+	slices.Sort(snapshot.Missing)
+	return snapshot, nil
 }

@@ -6,7 +6,7 @@
 ## 安装
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.2.1
+go get github.com/yi-nology/kubuddy-sdk/go@v0.3.0
 ```
 
 要求 Go ≥ `go.mod` 的 go 指令（当前 1.26.0）。根包 `kubuddy` 与 `mcp` 包只依赖标准库与
@@ -217,7 +217,7 @@ golangci-lint run
 
 ### 只读核对 Deployment 与运行中的 Pod
 
-启用服务端观察策略后，可以使用专用的受限凭据。集群与工作负载范围由运维端固定。
+Go SDK `v0.3.0` 新增此功能。服务端需支持 `rollout.schema=1` 并启用观察策略。集群与工作负载范围由运维端固定。
 本地 `Targets` 只校验响应，无法通过请求扩大读取范围。服务端未启用时不会降级为通用查询。
 
 ```go
@@ -237,3 +237,11 @@ view := views["api"]
 原始错误。同步时间和 Pod 采样时间以 Unix 秒表示。使用前核对时效、Deployment UID、
 资源版本、代次和副本数。逐个比对 Pod 的 spec 镜像和运行时 imageID，终止中的副本仍在列表中。
 示例数据见 [观察响应](rpc/testdata/deployment-observation.json)。
+
+核对部署清单时，`rpc.ObserveDeployments` 要求范围内所有目标齐全。诊断界面需要逐行展示缺失项时，
+可改用 `rpc.ObserveDeploymentSnapshot`。它将已校验的结果放在 `Items`，将未返回的目标按名称
+排序放在 `Missing`。缺失项必须标为未知。分页截断、目标越界、重复 UID、混合时刻或响应损坏
+都会拒绝整次采样。两种调用均只读一页，不传递自定义筛选条件。
+
+从 `v0.2.1` 升级无需修改已有调用。此版使用 `github.com/oekit/pkg v0.85.0`，避免强制引入
+`v0.86.0` 的 SSE 接口变更。应用可用 `go list -m github.com/oekit/pkg` 检查最终选中版本。
