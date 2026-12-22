@@ -1,0 +1,36 @@
+{
+  "list": [
+    {
+      "metadata": {
+        "name": "prod",
+        "uid": "cluster-fixture",
+        "resourceVersion": 42,
+        "createTime": "2026-12-20T10:00:00.000+08:00",
+        "updateTime": "2026-12-20T10:05:00.000+08:00"
+      },
+      "spec": {
+        "description": "fixture cluster",
+        "importType": "kubeconfig",
+        "apiServerUrl": "https://10.0.0.1:6443",
+        "apiServerSkipVerifyHostname": true,
+        "timeZone": "Asia/Shanghai"
+      },
+      "status": {
+        "status": "ready",
+        "importStatus": "success",
+        "k8sVersion": {
+          "major": "1",
+          "minor": "30",
+          "gitVersion": "v1.30.2"
+        },
+        "cachedRowsTotal": 12,
+        "staleThresholdMinutes": 10
+      },
+      "kind": "Cluster",
+      "apiVersion": "cluster.kuboard.cn/v4"
+    }
+  ],
+  "pageNum": 1,
+  "pageSize": 20,
+  "total": 1
+}

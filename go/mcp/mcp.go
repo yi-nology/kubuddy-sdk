@@ -49,7 +49,7 @@ const (
 	// DefaultTimeout 是单次 HTTP 请求默认超时；阻塞型工具（如等待审批）请用 WithTimeout 放大。
 	DefaultTimeout = 60 * time.Second
 	// DefaultUserAgent 是默认 User-Agent。
-	DefaultUserAgent = "kubuddy-sdk-go/0.2.0"
+	DefaultUserAgent = "kubuddy-sdk-go/0.2.1"
 	// DefaultMaxResponseBytes 是单个响应体读取上限（超限返回 ErrResponseTooLarge）。
 	DefaultMaxResponseBytes int64 = 64 << 20
 	// ProtocolVersion 是客户端在 initialize 中声明的 MCP 协议版本。
@@ -289,7 +289,7 @@ func NewClient(opts ...Option) (*Client, error) {
 		baseURL:          base,
 		timeout:          DefaultTimeout,
 		userAgent:        DefaultUserAgent,
-		clientInfo:       ClientInfo{Name: "kubuddy-sdk", Version: "0.2.0"},
+		clientInfo:       ClientInfo{Name: "kubuddy-sdk", Version: "0.2.1"},
 		maxResponseBytes: DefaultMaxResponseBytes,
 	}
 	for _, opt := range opts {

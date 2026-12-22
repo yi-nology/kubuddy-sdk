@@ -32,7 +32,7 @@ const (
 	// DefaultMaxResponseBytes 是单个响应体读取上限（防异常服务端撑爆内存）；超限返回 ErrResponseTooLarge。
 	DefaultMaxResponseBytes int64 = 64 << 20
 	// DefaultUserAgent 是默认 User-Agent。
-	DefaultUserAgent = "kubuddy-sdk-go/0.2.0"
+	DefaultUserAgent = "kubuddy-sdk-go/0.2.1"
 	// RequestIDHeader 是请求 / 响应链路 ID 头（客户端携带则服务端原样回显）。
 	RequestIDHeader = "Kb-Request-Id"
 

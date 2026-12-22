@@ -7,7 +7,7 @@
 
 | 语言 | 目录 | 模块 / 包 | 当前版本 | 状态 |
 | --- | --- | --- | --- | --- |
-| Go | [`go/`](go/README.md) | `github.com/yi-nology/kubuddy-sdk/go` | `go/v0.2.0` | ✅ 可用：REST + MCP + RPC + 19095 运维面 |
+| Go | [`go/`](go/README.md) | `github.com/yi-nology/kubuddy-sdk/go` | `go/v0.2.1` | ✅ 可用：REST + MCP + RPC + 19095 运维面 |
 | Python | [`python/`](python/README.md) | `kubuddy-sdk`（规划） | — | 📋 规划中（目录与选型已定） |
 | Java | [`java/`](java/README.md) | `cn.kubuddy:kubuddy-sdk`（规划） | — | 📋 规划中 |
 | Rust | [`rust/`](rust/README.md) | `kubuddy-sdk`（规划） | — | 📋 规划中 |
@@ -46,7 +46,7 @@ kubuddy-sdk/
 ## Go SDK 快速开始
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.2.0
+go get github.com/yi-nology/kubuddy-sdk/go@v0.2.1
 ```
 
 ```go
@@ -88,7 +88,7 @@ python3 tools/check-spec.py
   使用 `go/vX.Y.Z` tag；消费方写法：`go get github.com/yi-nology/kubuddy-sdk/go@vX.Y.Z`。
 - 破坏性变更前升对应语言的 minor（0.x 阶段）或 major，并在该语言 README / Release Notes 写迁移说明。
 - `v0.1.0`（根模块 `github.com/yi-nology/kubuddy-sdk`）是拆分多语言布局前的初始版本，已被
-  `go/v0.2.0`（`github.com/yi-nology/kubuddy-sdk/go`）取代。
+  `go/v0.2.1`（`github.com/yi-nology/kubuddy-sdk/go`）取代。
 
 ## 许可
 

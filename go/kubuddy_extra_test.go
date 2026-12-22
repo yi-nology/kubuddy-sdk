@@ -390,6 +390,14 @@ func TestSpecFixtures(t *testing.T) {
 		t.Errorf("problem_detail_not_found -> %+v", pd)
 	}
 
+	var clusterPage Page[Cluster]
+	if err := json.Unmarshal(read("cluster_list_page.json"), &clusterPage); err != nil {
+		t.Fatalf("cluster_list_page: %v", err)
+	}
+	if clusterPage.Total != 1 || len(clusterPage.List) != 1 || clusterPage.List[0].Metadata.ResourceVersion != 42 {
+		t.Errorf("cluster_list_page = %+v", clusterPage)
+	}
+
 	var plans Page[ChangePlan]
 	if err := json.Unmarshal(read("change_plan_list.json"), &plans); err != nil {
 		t.Fatalf("change_plan_list: %v", err)

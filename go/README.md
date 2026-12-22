@@ -6,7 +6,7 @@
 ## 安装
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.2.0
+go get github.com/yi-nology/kubuddy-sdk/go@v0.2.1
 ```
 
 要求 Go ≥ `go.mod` 的 go 指令（当前 1.26.0）。根包 `kubuddy` 与 `mcp` 包只依赖标准库与
@@ -64,7 +64,7 @@ objects, err := cli.ListCachedObjects(ctx, kubuddy.ClusterCacheQuery{
 | `WithAccessKey(ak, sk)` | 机器凭据 `<AK>.<SK>`；与 `WithToken` 互斥 |
 | `WithToken(jwt)` | 人类会话 JWT |
 | `WithHTTPClient` / `WithTimeout` | 自定义 `*http.Client` / 单请求超时（默认 30s） |
-| `WithUserAgent` | 默认 `kubuddy-sdk-go/0.2.0` |
+| `WithUserAgent` | 默认 `kubuddy-sdk-go/0.2.1` |
 | `WithHeader(k, v)` / `WithHeaderInjector(fn)` | 静态附加头 / 每请求动态头（traceparent、动态凭据；本 SDK 不引入 OTel 依赖） |
 | `WithRetry(max, base)` / `WithRetryJitter(0~1)` | 只读请求重试次数与退避（默认 2 次 / 200ms / 20% 单边向上抖动 / 上限 5s） |
 | `WithMaxResponseBytes(n)` | 响应体上限（默认 64 MiB；超限返回 `ErrResponseTooLarge`） |

@@ -102,7 +102,7 @@ func TestListClusters(t *testing.T) {
 				t.Errorf("query %s = %q, want %q", k, q.Get(k), v)
 			}
 		}
-		respond(t, w, 200, "{\"code\":200,\"data\":{\"list\":[{\"metadata\":{\"name\":\"prod\",\"uid\":\"c1\",\"createTime\":\"2026-12-20T10:00:00.000+08:00\"},\"spec\":{\"importType\":\"kubeconfig\",\"apiServerUrl\":\"https://10.0.0.1:6443\",\"apiServerSkipVerifyHostname\":true},\"status\":{\"status\":\"ready\",\"importStatus\":\"success\",\"k8sVersion\":{\"major\":\"1\",\"minor\":\"30\",\"gitVersion\":\"v1.30.2\"},\"cachedRowsTotal\":12},\"kind\":\"Cluster\",\"apiVersion\":\"cluster.kuboard.cn/v4\"}],\"pageNum\":2,\"pageSize\":10,\"total\":11},\"timestamp\":\"2026-12-20T10:00:00.000+08:00\"}")
+		respond(t, w, 200, "{\"code\":200,\"data\":{\"list\":[{\"metadata\":{\"name\":\"prod\",\"uid\":\"c1\",\"resourceVersion\":42,\"createTime\":\"2026-12-20T10:00:00.000+08:00\"},\"spec\":{\"importType\":\"kubeconfig\",\"apiServerUrl\":\"https://10.0.0.1:6443\",\"apiServerSkipVerifyHostname\":true},\"status\":{\"status\":\"ready\",\"importStatus\":\"success\",\"k8sVersion\":{\"major\":\"1\",\"minor\":\"30\",\"gitVersion\":\"v1.30.2\"},\"cachedRowsTotal\":12},\"kind\":\"Cluster\",\"apiVersion\":\"cluster.kuboard.cn/v4\"}],\"pageNum\":2,\"pageSize\":10,\"total\":11},\"timestamp\":\"2026-12-20T10:00:00.000+08:00\"}")
 	})
 	cli := newTestClient(t, srv, nil)
 	page, err := cli.ListClusters(context.Background(), ClusterListQuery{
@@ -115,7 +115,7 @@ func TestListClusters(t *testing.T) {
 		t.Fatalf("page = %+v", page)
 	}
 	cl := page.List[0]
-	if cl.Metadata.Name != "prod" || cl.Metadata.UID != "c1" {
+	if cl.Metadata.Name != "prod" || cl.Metadata.UID != "c1" || cl.Metadata.ResourceVersion != 42 {
 		t.Errorf("metadata = %+v", cl.Metadata)
 	}
 	if cl.Spec.ImportType != "kubeconfig" || cl.Spec.APIServerURL != "https://10.0.0.1:6443" || !cl.Spec.APIServerSkipVerifyHostname {

@@ -8,6 +8,7 @@
 | --- | --- |
 | `envelope_success.json` | KuboardResponse 成功信封（`code=200`） |
 | `envelope_error_forbidden.json` | 403 错误信封（`message/exception/code/data.required`） |
+| `cluster_list_page.json` | 集群列表页（`metadata.resourceVersion` 为数字） |
 | `problem_detail_not_found.json` | RFC 7807 ProblemDetail（404，`detail` 文案） |
 | `change_plan_list.json` | 变更计划列表原始响应（无信封 Page 壳） |
 | `change_plan_detail.json` | 变更计划详情 `{success:true,plan}`（含 `approvalToken`） |

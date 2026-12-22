@@ -610,7 +610,7 @@ components:
           properties:
             name: {type: string}
             uid: {type: string}
-            resourceVersion: {type: string}
+            resourceVersion: {type: integer, format: int64}
             createTime: {type: string}
             updateTime: {type: string}
         spec:

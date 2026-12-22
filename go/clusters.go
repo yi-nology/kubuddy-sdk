@@ -33,7 +33,7 @@ type Cluster struct {
 type ClusterMetadata struct {
 	Name            string `json:"name"`
 	UID             string `json:"uid"`
-	ResourceVersion string `json:"resourceVersion,omitempty"`
+	ResourceVersion int64  `json:"resourceVersion,omitempty"`
 	CreateTime      string `json:"createTime,omitempty"`
 	UpdateTime      string `json:"updateTime,omitempty"`
 }
