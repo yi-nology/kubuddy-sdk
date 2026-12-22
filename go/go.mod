@@ -9,7 +9,7 @@ require (
 	github.com/oekit/kitex v0.12.0
 	github.com/oekit/kitex/observability/tracing/instrumentation/kitexotel v0.7.19
 	github.com/oekit/nns v0.14.2
-	github.com/oekit/pkg v0.86.0
+	github.com/oekit/pkg v0.85.0
 )
 
 require (

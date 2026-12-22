@@ -214,3 +214,26 @@ golangci-lint run
 测试基于 `httptest` 假服务端，覆盖请求方法/路径/查询/鉴权/请求体/响应解析、SSE 帧、会话重建、错误形态、
 只读重试与 `Retry-After` 退避、响应体上限、新端点与登录契约；并读取
 [`../spec/fixtures`](../spec/fixtures/README.md) 做跨语言一致性断言（单独运行本模块包副本时自动跳过）。
+
+### 只读核对 Deployment 与运行中的 Pod
+
+启用服务端观察策略后，可以使用专用的受限凭据。集群与工作负载范围由运维端固定。
+本地 `Targets` 只校验响应，无法通过请求扩大读取范围。服务端未启用时不会降级为通用查询。
+
+```go
+cli, err := rpc.NewClient(rpc.WithNNS(nnsClient), rpc.WithAccessKeyToken(observerToken),
+    rpc.WithRPCTimeout(6*time.Second))
+if err != nil { return err }
+views, err := rpc.ObserveDeployments(ctx, cli, rpc.DeploymentScope{
+    ClusterID: clusterID, ClusterName: clusterName, Namespace: "web",
+    Targets: map[string]string{"api": "app"},
+})
+if err != nil { return err }
+view := views["api"]
+// view.Data 为已脱敏的 Deployment 投影，view.Rollout.Pods 是另一次实时采样。
+```
+
+`rpc.ErrInvalidObservation` 表示缺失、重复、范围不符或不支持的响应。业务拒绝保留 Kitex
+原始错误。同步时间和 Pod 采样时间以 Unix 秒表示。使用前核对时效、Deployment UID、
+资源版本、代次和副本数。逐个比对 Pod 的 spec 镜像和运行时 imageID，终止中的副本仍在列表中。
+示例数据见 [观察响应](rpc/testdata/deployment-observation.json)。
