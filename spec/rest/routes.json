@@ -1,7 +1,8 @@
 {
-  "source": "kubuddy-service/analysis/api-map.json",
+  "source": "kubuddy-service/router/routes.golden.txt",
+  "metadataSource": "kubuddy-service/analysis/api-map.json",
   "generatedBy": "tools/sync-spec.py",
-  "routeCount": 185,
+  "routeCount": 184,
   "mcpToolCount": 41,
   "routes": [
     {
@@ -1420,24 +1421,6 @@
     },
     {
       "method": "POST",
-      "path": "/api/anonymous.kuboard.cn/v4/oidc/logout",
-      "operationId": "logout",
-      "controller": "OidcLoginController",
-      "tag": "OIDC",
-      "summary": "",
-      "description": "已弃用：OIDC 登出请使用 POST /api/auth.kuboard.cn/v4/oidc/logout（需 JWT 鉴权）；本端点保留兼容，不再删除 OIDC 会话。",
-      "returnType": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
-      "params": [
-        {
-          "name": "request",
-          "in": "query",
-          "type": "HttpServletRequest",
-          "required": true
-        }
-      ]
-    },
-    {
-      "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/oidc/silent-refresh",
       "operationId": "silentRefresh",
       "controller": "OidcSilentRefreshController",
@@ -2778,7 +2761,7 @@
       ]
     },
     {
-      "method": "ANY",
+      "method": "GET",
       "path": "/{path:[^\\\\.]*}",
       "operationId": "redirect",
       "controller": "SpaController",
@@ -2789,7 +2772,7 @@
       "params": []
     },
     {
-      "method": "ANY",
+      "method": "GET",
       "path": "/audit/event",
       "operationId": "redirectAuditEvent",
       "controller": "SpaController",
@@ -2800,7 +2783,7 @@
       "params": []
     },
     {
-      "method": "ANY",
+      "method": "GET",
       "path": "/helm/**",
       "operationId": "redirectHelm",
       "controller": "SpaController",

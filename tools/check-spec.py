@@ -12,6 +12,7 @@ SPEC = REPO_ROOT / "spec"
 FIXTURES = SPEC / "fixtures"
 
 REQUIRED_FIXTURES = [
+    "cluster_list_page.json",
     "envelope_success.json",
     "envelope_error_forbidden.json",
     "problem_detail_not_found.json",
@@ -20,6 +21,7 @@ REQUIRED_FIXTURES = [
     "change_plan_operation_error.json",
     "audit_events_page.json",
     "healthz.json",
+    "deployment-observation.json",
     "readyz_not_ready.json",
     "mcp_sse_tools_list.sse",
 ]
@@ -42,8 +44,15 @@ def main() -> int:
     routes = routes_doc.get("routes", [])
     if routes_doc.get("routeCount") != len(routes):
         fail("routes.json routeCount mismatch")
-    if len(routes) < 180:
-        fail(f"routes.json has only {len(routes)} routes (expected ~185)")
+    keys = {(r["method"], r["path"]) for r in routes}
+    if len(keys) != len(routes) or len(routes) < 184:
+        fail("routes.json has duplicate entries or an incomplete inventory")
+    if ("POST", "/api/auth.kuboard.cn/v4/oidc/logout") not in keys:
+        fail("authenticated OIDC logout is missing")
+    if ("POST", "/api/anonymous.kuboard.cn/v4/oidc/logout") in keys:
+        fail("retired anonymous OIDC logout must not be advertised")
+    if any(method == "ANY" for method, _ in keys):
+        fail("use the methods registered by the server")
 
     tools_doc = load_json(SPEC / "mcp" / "tools.json")
     tools = tools_doc.get("tools", [])
@@ -54,12 +63,21 @@ def main() -> int:
     if routes_doc.get("mcpToolCount") != len(tools):
         fail("routes.json mcpToolCount != mcp/tools.json tools length")
 
+    names = {t["name"] for t in tools}
+    projected = routes_doc.get("mcpTools", [])
+    if len(names) != len(tools) or len(projected) != len(tools) or names != {t["name"] for t in projected}:
+        fail("MCP tool names disagree across catalogs")
+
     for fx in REQUIRED_FIXTURES:
         path = FIXTURES / fx
         if not path.is_file():
             fail(f"missing fixture: {fx}")
         if fx.endswith(".json"):
             load_json(path)
+
+    observer = "deployment-observation.json"
+    if (FIXTURES / observer).read_bytes() != (REPO_ROOT / "go/rpc/testdata" / observer).read_bytes():
+        fail("observation fixture differs from Go wire test")
 
     openapi = SPEC / "openapi" / "kubuddy-sdk.openapi.yaml"
     if not openapi.is_file():

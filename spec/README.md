@@ -6,7 +6,7 @@
 | 路径 | 内容 | 来源 / 生成方式 |
 | --- | --- | --- |
 | `conventions.md` | 跨语言行为约定（鉴权 / 信封 / 错误 / 重试 / 分页 / MCP / RPC / 审计 / 版本） | 人工维护 |
-| `rest/routes.json` | 185 条 REST 路由目录（方法 / 路径 / 参数 / 返回类型）+ 41 个 MCP 工具名 | 由 `kubuddy-service/analysis/api-map.json` 投影 |
+| `rest/routes.json` | 184 条 REST 路由目录（方法 / 路径 / 参数 / 返回类型）+ 41 个 MCP 工具名 | 以 `router/routes.golden.txt` 为准，按 `analysis/api-map.json` 补充说明 |
 | `openapi/kubuddy-sdk.openapi.yaml` | OpenAPI 3.0.3：SDK 已类型化覆盖的 REST + 19095 运维面 | 人工维护（随 SDK 覆盖面扩展） |
 | `mcp/tools.json` | MCP 全量工具清单（`tools[]` + `inputSchema` + `kubuddy.visibility.*` 标注） | 复制自 `kubuddy-service/docs/mcp-tools.json` |
 | `rpc/kubuddy.thrift` | Kitex RPC 契约（5 个只读方法） | 复制自 `kubuddy-service/idl/rpc/kubuddy.thrift` |
@@ -31,4 +31,4 @@ python3 tools/sync-spec.py --service ../kubuddy-service --check
 python3 tools/check-spec.py
 ```
 
-校验 JSON 可解析、路由/MCP 工具计数一致、fixtures 完整、OpenAPI 文件头存在。
+校验 JSON、路由唯一性、OIDC 登出入口、MCP 工具集合、跨语言测试向量和 OpenAPI 文件头。CI 还会与 v0.5.0 的已注册路由、工具和 Kitex 生成代码逐项比对。

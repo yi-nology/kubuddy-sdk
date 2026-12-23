@@ -54,11 +54,14 @@ jobs:
             exit 1
           fi
 
+      - name: Check module metadata
+        run: go mod tidy -diff
+
       - name: Vet
         run: go vet ./...
 
-      - name: Test
-        run: go test ./... -count=1 -timeout 300s
+      - name: Test with race detection
+        run: go test -race -count=1 -timeout 300s ./...
 
       - name: Lint
         run: golangci-lint run --timeout 5m
@@ -71,3 +74,18 @@ jobs:
       - uses: actions/checkout@v7
       - name: Validate spec artifacts
         run: python3 tools/check-spec.py
+      - name: Check out the matching service contracts
+        uses: actions/checkout@v7
+        with:
+          repository: yi-nology/kubuddy-service
+          ref: 928da4f8a07078159ea67dd8e2677575333f7069 # v0.5.0
+          path: .upstream
+          persist-credentials: false
+          sparse-checkout: |
+            analysis
+            docs
+            idl/rpc
+            kitex_gen/kubuddyrpc
+            router
+      - name: Compare REST, MCP and generated Kitex sources
+        run: python3 tools/sync-spec.py --service .upstream --check

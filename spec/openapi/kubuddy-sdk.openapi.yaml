@@ -2,10 +2,10 @@ openapi: 3.0.3
 
 info:
   title: KuBuddy SDK API (typed surface)
-  version: 0.2.0
+  version: 0.5.0
   description: |
     Typed REST + ops endpoints exposed by the KuBuddy SDKs.
-    Full 185-route catalog lives in spec/rest/routes.json.
+    Full 184-route catalog lives in spec/rest/routes.json.
     MCP tool manifest lives in spec/mcp/tools.json.
     RPC contract (Kitex/Thrift) lives in spec/rpc/kubuddy.thrift.
     Cross-language behavior conventions: spec/conventions.md.

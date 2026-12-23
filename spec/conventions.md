@@ -7,7 +7,7 @@
 
 | 面 | 地址 | 说明 |
 | --- | --- | --- |
-| REST 主端口 | `:9090`，`/api/**`、`/k8s-api/**` | 185 条路由（目录见 `rest/routes.json`） |
+| REST 主端口 | `:9090`，`/api/**`、`/k8s-api/**` | 184 条路由（目录见 `rest/routes.json`） |
 | MCP | `:9090 POST /mcp` | JSON-RPC 2.0 over Streamable HTTP（SSE） |
 | Kitex RPC | `:9091`（NNS 名 `kubuddy-rpc`） | 只读 5 方法（`rpc/kubuddy.thrift`） |
 | 运维查询端口 | `:19095`，`/audit/events` `/healthz` `/readyz` `/metrics` | 不在主端口对拍契约面内 |
@@ -104,7 +104,7 @@
 - 响应：`{items:[AuditEvent...],nextCursor,hasMore,startTime,endTime}`。
 - 翻页期间 `startTime/endTime` 与过滤条件必须保持不变（只更新 `cursor`）；否则 400。
 - `eventId` 跨月唯一，作为消费方幂等键；`hasMore=true` 但 `nextCursor` 为空属协议违例，迭代器必须报错；
-  游标不前进也必须报错防死循环。
+  重复游标（包括 A → B → A）应立即报错。
 
 ## 8. MCP 协议（`POST /mcp`）
 
@@ -115,8 +115,8 @@
 - `tools/list` 是逐用户裁剪后的可见子集（白名单 → RBAC → capability → 审批门）；全量清单见 `mcp/tools.json`。
 - `tools/call` 结果：`{"content":[{"type":"text","text":"..."}],"isError":false}`；
   `isError=true` 属**工具级错误**（不是协议错误）；未知工具返回 JSON-RPC error `-32602`。
-- 会话在服务端进程内存储：404 `Session not found: <id>` 时客户端应重建会话并**只重试一次**；
-  `tools/call` 是否可重试由调用方按工具幂等性决定（SDK 不自动重试工具调用）。
+- 404 `Session not found: <id>` 只能清除本次请求所用的会话。`ping` 和 `tools/list` 可重建后重试一次，`tools/call` 需要由调用方决定是否重试。
+- 响应使用 JSON-RPC 2.0，`id` 必须与请求相符，`result` 和 `error` 仅有一个有效。不要把其他请求的 SSE 帧用作本次结果。
 - 解析 SSE 时注意：服务端把整帧 JSON 写在**单个 `data:` 行**，大对象可超过 1 MiB，不要用有 1 MiB 行上限的解析器。
 
 ## 9. RPC 面（Kitex，`rpc/kubuddy.thrift`）
@@ -125,6 +125,13 @@
 - 发现名 `kubuddy-rpc`（与 HTTP 名 `kubuddy-service` 分名注册）；直连兜底 `127.0.0.1:9091` 仅本地/联调。
 - 视图对象带 `payloadJson`（REST 原文），可按字段消费或解全量。
 - 类型化业务错误码：40101 未认证、40301 越权、40401 不存在、40001 参数非法、50001 内部错误。
+
+### 9.1 限定范围的部署核对
+
+- 观察身份使用独立的 `obs-` 令牌。服务端策略决定集群、命名空间和目标，客户端在请求和响应两端复核。文件格式和轮换顺序见[服务端说明](https://github.com/yi-nology/kubuddy-service/blob/v0.5.0/docs/deployment-observer.md)。
+- `ListK8sObjects` 只传 `clusterId`、`apiGroup=apps`、`resource=deployments`、`pageNum=1`、`pageSize=32`。不得通过更宽泛的查询或其他凭据重试。响应形态见[测试向量](fixtures/deployment-observation.json)。
+- 验证页头、总数、身份、UID、对象唯一性、`rollout.schema=1` 及同批次时间。缺失目标记录为 `unknown`，非法页或越界数据导致整批失败。
+- 独立读取发生在采样之后。同步年龄默认最多 90 秒，采样年龄最多 15 秒，时钟偏差最多 3 秒。状态和原因见[对接指南](../go/SERVICE_INTEGRATION.md)。不得仅凭采样结果批准写操作。
 
 ## 10. 跨语言一致性要求
 

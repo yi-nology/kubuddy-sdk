@@ -14,6 +14,7 @@
 | `change_plan_detail.json` | 变更计划详情 `{success:true,plan}`（含 `approvalToken`） |
 | `change_plan_operation_error.json` | 变更计划业务失败 `{success:false,message}` |
 | `audit_events_page.json` | 19095 审计事件游标页（`items/nextCursor/hasMore`） |
+| `deployment-observation.json` | 受限观察返回的 Deployment 投影和 Pod 采样，与 Go RPC 测试使用同一份数据 |
 | `healthz.json` | 存活探针 |
 | `readyz_not_ready.json` | 就绪探针 503 报告 |
 | `mcp_sse_tools_list.sse` | MCP `tools/list` 单帧 SSE 响应（`data:` 行） |
