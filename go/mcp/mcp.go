@@ -22,7 +22,6 @@
 package mcp
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -39,6 +38,8 @@ import (
 
 	"github.com/oekit/pkg/httpjson"
 	"github.com/oekit/pkg/stringx"
+
+	"github.com/yi-nology/kubuddy-sdk/go/internal/sdkhttp"
 )
 
 const (
@@ -49,7 +50,7 @@ const (
 	// DefaultTimeout 是单次 HTTP 请求默认超时；阻塞型工具（如等待审批）请用 WithTimeout 放大。
 	DefaultTimeout = 60 * time.Second
 	// DefaultUserAgent 是默认 User-Agent。
-	DefaultUserAgent = "kubuddy-sdk-go/0.2.1"
+	DefaultUserAgent = sdkhttp.UserAgent
 	// DefaultMaxResponseBytes 是单个响应体读取上限（超限返回 ErrResponseTooLarge）。
 	DefaultMaxResponseBytes int64 = 64 << 20
 	// ProtocolVersion 是客户端在 initialize 中声明的 MCP 协议版本。
@@ -190,7 +191,7 @@ func WithBaseURL(raw string) Option {
 	return func(c *config) error {
 		u, err := parseBaseURL(raw)
 		if err != nil {
-			return fmt.Errorf("mcp: invalid base URL %q: %w", raw, err)
+			return fmt.Errorf("mcp: invalid base URL: %w", err)
 		}
 		c.baseURL = u
 		return nil
@@ -256,11 +257,11 @@ func WithUserAgent(ua string) Option {
 // WithClientInfo 设置 initialize 的 clientInfo（服务端用于变更计划的 client_name 与审计）。
 func WithClientInfo(name, version string) Option {
 	return func(c *config) error {
-		name = strings.TrimSpace(name)
-		if name == "" {
+		trimmed := strings.TrimSpace(name)
+		if trimmed == "" {
 			return errors.New("mcp: client name is required")
 		}
-		c.clientInfo = ClientInfo{Name: name, Version: strings.TrimSpace(version)}
+		c.clientInfo = ClientInfo{Name: trimmed, Version: strings.TrimSpace(version)}
 		return nil
 	}
 }
@@ -274,8 +275,8 @@ type Client struct {
 	clientInfo       ClientInfo
 	nextID           atomic.Int64
 	mu               sync.Mutex
-	sessionID        string
-	initResult       *InitializeResult
+	current          *session
+	pending          *handshake
 	maxResponseBytes int64
 }
 
@@ -289,7 +290,7 @@ func NewClient(opts ...Option) (*Client, error) {
 		baseURL:          base,
 		timeout:          DefaultTimeout,
 		userAgent:        DefaultUserAgent,
-		clientInfo:       ClientInfo{Name: "kubuddy-sdk", Version: "0.2.1"},
+		clientInfo:       ClientInfo{Name: "kubuddy-sdk", Version: sdkhttp.Version},
 		maxResponseBytes: DefaultMaxResponseBytes,
 	}
 	for _, opt := range opts {
@@ -310,7 +311,7 @@ func NewClient(opts ...Option) (*Client, error) {
 	return &Client{
 		endpoint:         strings.TrimRight(cfg.baseURL.String(), "/") + DefaultPath,
 		accessKey:        cfg.accessKey + "." + cfg.secretKey,
-		httpClient:       hc,
+		httpClient:       sdkhttp.SameOrigin(hc),
 		userAgent:        cfg.userAgent,
 		clientInfo:       cfg.clientInfo,
 		maxResponseBytes: cfg.maxResponseBytes,
@@ -320,31 +321,34 @@ func NewClient(opts ...Option) (*Client, error) {
 // Initialize 建立 MCP 会话（initialize + notifications/initialized）。
 // 已建立会话时直接返回缓存结果；会话失效时由调用路径自动重建（也可手动 ResetSession）。
 func (c *Client) Initialize(ctx context.Context) (*InitializeResult, error) {
-	if err := c.ensureSession(ctx); err != nil {
+	session, err := c.acquire(ctx)
+	if err != nil {
 		return nil, err
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.initResult == nil {
-		return &InitializeResult{}, nil
-	}
-	cp := *c.initResult
-	return &cp, nil
+	result := session.result
+	result.Capabilities = bytes.Clone(result.Capabilities)
+	return &result, nil
 }
 
-// ResetSession 丢弃本地会话状态；下一次调用会自动重新 initialize。
+// ResetSession 丢弃当前会话和正在建立的会话，下一次调用自动重新 initialize。
 func (c *Client) ResetSession() {
 	c.mu.Lock()
-	c.sessionID = ""
-	c.initResult = nil
-	c.mu.Unlock()
+	defer c.mu.Unlock()
+	c.current = nil
+	if c.pending != nil {
+		close(c.pending.done)
+		c.pending = nil
+	}
 }
 
 // SessionID 返回当前会话 ID（未建立会话时为空串）。
 func (c *Client) SessionID() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.sessionID
+	if c.current == nil {
+		return ""
+	}
+	return c.current.id
 }
 
 // Ping 调用 MCP ping。
@@ -443,13 +447,65 @@ func (r *rpcResponse) idInt() int64 {
 
 func (c *Client) nextRequestID() int64 { return c.nextID.Add(1) }
 
-// ensureSession 建立并缓存 MCP 会话（持锁执行，避免并发 initialize 建出多个会话）。
-func (c *Client) ensureSession(ctx context.Context) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.sessionID != "" {
-		return nil
+// A session is immutable once published. Comparing pointers also handles
+// servers which reuse a session ID after a restart.
+type session struct {
+	id     string
+	result InitializeResult
+}
+
+type handshake struct {
+	done chan struct{}
+	err  error
+}
+
+// Never hold the state lock during I/O. Waiters may have a much shorter
+// deadline than the caller establishing the session.
+func (c *Client) acquire(ctx context.Context) (*session, error) {
+	for {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		c.mu.Lock()
+		if current := c.current; current != nil {
+			c.mu.Unlock()
+			return current, nil
+		}
+		if p := c.pending; p != nil {
+			c.mu.Unlock()
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-p.done:
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+				if p.err != nil && !errors.Is(p.err, context.Canceled) && !errors.Is(p.err, context.DeadlineExceeded) {
+					return nil, p.err
+				}
+				continue
+			}
+		}
+		p := &handshake{done: make(chan struct{})}
+		c.pending = p
+		c.mu.Unlock()
+		established, err := c.establish(ctx)
+		c.mu.Lock()
+		if c.pending != p {
+			// ResetSession invalidated this attempt and notified waiters.
+			c.mu.Unlock()
+			continue
+		}
+		c.pending = nil
+		c.current = established
+		p.err = err
+		close(p.done)
+		c.mu.Unlock()
+		return established, err
 	}
+}
+
+func (c *Client) establish(ctx context.Context) (*session, error) {
 	id := c.nextRequestID()
 	req := rpcRequest{
 		JSONRPC: "2.0",
@@ -463,51 +519,53 @@ func (c *Client) ensureSession(ctx context.Context) error {
 	}
 	raw, header, err := c.doRaw(ctx, req, "")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	sid := strings.TrimSpace(header.Get(SessionIDHeader))
 	if sid == "" {
-		return errors.New("mcp: initialize response missing Mcp-Session-Id header")
+		return nil, errors.New("mcp: initialize response missing Mcp-Session-Id header")
 	}
 	var resp rpcResponse
 	if err := decodeRPCResponse(raw, header.Get("Content-Type"), id, &resp); err != nil {
-		return err
+		return nil, err
 	}
 	if resp.Error != nil {
-		return resp.Error
+		return nil, resp.Error
 	}
 	var initRes InitializeResult
 	if err := json.Unmarshal(resp.Result, &initRes); err != nil {
-		return fmt.Errorf("mcp: decode initialize result: %w", err)
+		return nil, fmt.Errorf("mcp: decode initialize result: %w", err)
 	}
 	// JSON-RPC 通知：无 id，服务端回 202 Accepted（无响应体）。
 	if _, _, err := c.doRaw(ctx, map[string]any{
 		"jsonrpc": "2.0",
 		"method":  "notifications/initialized",
 	}, sid); err != nil {
-		return fmt.Errorf("mcp: send initialized notification: %w", err)
+		return nil, fmt.Errorf("mcp: send initialized notification: %w", err)
 	}
-	c.sessionID = sid
-	c.initResult = &initRes
-	return nil
+	return &session{id: sid, result: initRes}, nil
 }
 
-// call 发送需要响应的 JSON-RPC 请求；会话失效（404 Session not found）时重建会话并重试一次。
+// call 只对 ping 和 tools/list 自动恢复一次。工具调用可能有副作用，由调用方决定是否重试。
 func (c *Client) call(ctx context.Context, method string, params any, out any) error {
 	for attempt := range 2 {
-		if err := c.ensureSession(ctx); err != nil {
+		active, err := c.acquire(ctx)
+		if err != nil {
 			return err
 		}
-		c.mu.Lock()
-		sid := c.sessionID
-		c.mu.Unlock()
 		id := c.nextRequestID()
 		req := rpcRequest{JSONRPC: "2.0", ID: &id, Method: method, Params: params}
-		raw, header, err := c.doRaw(ctx, req, sid)
+		raw, header, err := c.doRaw(ctx, req, active.id)
 		if err != nil {
-			if attempt == 0 && errors.Is(err, ErrSessionNotFound) {
-				c.ResetSession()
-				continue
+			if errors.Is(err, ErrSessionNotFound) {
+				c.mu.Lock()
+				if c.current == active {
+					c.current = nil
+				}
+				c.mu.Unlock()
+				if attempt == 0 && (method == "ping" || method == "tools/list") {
+					continue
+				}
 			}
 			return err
 		}
@@ -620,38 +678,36 @@ func decodeRPCResponse(raw []byte, contentType string, wantID int64, out *rpcRes
 		return errors.New("mcp: empty response body")
 	}
 	if strings.Contains(strings.ToLower(contentType), "text/event-stream") {
-		var fallback *rpcResponse
+		// Notifications and responses for other JSON-RPC IDs can share the
+		// stream. Never substitute one for the requested tool result.
+		var matched *rpcResponse
 		for _, data := range sseDataFrames(raw) {
 			var resp rpcResponse
-			if err := json.Unmarshal(data, &resp); err != nil {
+			if json.Unmarshal(data, &resp) != nil || resp.idInt() != wantID {
 				continue
 			}
-			if len(resp.ID) > 0 && resp.idInt() == wantID {
-				*out = resp
-				return nil
+			if matched != nil {
+				return errors.New("mcp: duplicate response ID in SSE stream")
 			}
-			if fallback == nil {
-				cp := resp
-				fallback = &cp
-			}
+			matched = &resp
 		}
-		if fallback != nil {
-			*out = *fallback
-			return nil
+		if matched == nil {
+			return errors.New("mcp: no matching JSON-RPC response in SSE stream")
 		}
-		return errors.New("mcp: no JSON-RPC message found in SSE response")
-	}
-	if err := json.Unmarshal(raw, out); err != nil {
+		*out = *matched
+	} else if err := json.Unmarshal(raw, out); err != nil {
 		return fmt.Errorf("mcp: decode JSON-RPC response: %w", err)
+	}
+	hasError, hasResult := out.Error != nil, len(out.Result) != 0
+	if out.JSONRPC != "2.0" || out.idInt() != wantID || hasError == hasResult {
+		return errors.New("mcp: invalid or mismatched JSON-RPC response")
 	}
 	return nil
 }
 
 // sseDataFrames 从 SSE 响应体提取所有事件的 data 载荷（多行 data 以换行拼接）。
 //
-// ⚠ 不复用 oekit/pkg/sse.FrameReader：后者单行上限 1 MiB（ErrLineTooLong），
-// 而 kubuddy MCP 响应把整帧 JSON 写成单一 data 行（大对象 / 日志类工具可超 1 MiB）；
-// 这里保留 16 MiB 行上限的独立解析，并只在帧结构上对齐 SSE 规范。
+// 响应体已由 maxResponseBytes 限长。直接按行遍历，避免 Scanner 的单行上限截断大工具结果。
 func sseDataFrames(raw []byte) [][]byte {
 	var frames [][]byte
 	var dataLines [][]byte
@@ -662,20 +718,14 @@ func sseDataFrames(raw []byte) [][]byte {
 		frames = append(frames, bytes.Join(dataLines, []byte("\n")))
 		dataLines = nil
 	}
-	sc := bufio.NewScanner(bytes.NewReader(raw))
-	sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
-	for sc.Scan() {
-		line := strings.TrimRight(sc.Text(), "\r")
-		if line == "" {
+	for line := range bytes.SplitSeq(raw, []byte("\n")) {
+		line = bytes.TrimSuffix(line, []byte("\r"))
+		if len(line) == 0 {
 			flush()
 			continue
 		}
-		if strings.HasPrefix(line, ":") {
-			continue
-		}
-		if value, ok := strings.CutPrefix(line, "data:"); ok {
-			value = strings.TrimPrefix(value, " ")
-			dataLines = append(dataLines, []byte(value))
+		if value, ok := bytes.CutPrefix(line, []byte("data:")); ok {
+			dataLines = append(dataLines, bytes.TrimPrefix(value, []byte(" ")))
 		}
 	}
 	flush()
@@ -689,7 +739,7 @@ func parseBaseURL(raw string) (*url.URL, error) {
 	}
 	u, err := url.Parse(raw)
 	if err != nil {
-		return nil, err
+		return nil, errors.New("malformed URL")
 	}
 	if u.Scheme != "http" && u.Scheme != "https" {
 		return nil, fmt.Errorf("scheme must be http or https, got %q", u.Scheme)

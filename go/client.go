@@ -10,10 +10,13 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/oekit/pkg/httpjson"
 	"github.com/oekit/pkg/mathx"
 	"github.com/oekit/pkg/timex"
+
+	"github.com/yi-nology/kubuddy-sdk/go/internal/sdkhttp"
 )
 
 const (
@@ -32,7 +35,7 @@ const (
 	// DefaultMaxResponseBytes 是单个响应体读取上限（防异常服务端撑爆内存）；超限返回 ErrResponseTooLarge。
 	DefaultMaxResponseBytes int64 = 64 << 20
 	// DefaultUserAgent 是默认 User-Agent。
-	DefaultUserAgent = "kubuddy-sdk-go/0.2.1"
+	DefaultUserAgent = sdkhttp.UserAgent
 	// RequestIDHeader 是请求 / 响应链路 ID 头（客户端携带则服务端原样回显）。
 	RequestIDHeader = "Kb-Request-Id"
 
@@ -70,7 +73,7 @@ func WithBaseURL(raw string) Option {
 	return func(c *config) error {
 		u, err := parseBaseURL(raw)
 		if err != nil {
-			return fmt.Errorf("kubuddy: invalid base URL %q: %w", raw, err)
+			return fmt.Errorf("kubuddy: invalid base URL: %w", err)
 		}
 		c.baseURL = u
 		return nil
@@ -82,7 +85,7 @@ func WithOpsBaseURL(raw string) Option {
 	return func(c *config) error {
 		u, err := parseBaseURL(raw)
 		if err != nil {
-			return fmt.Errorf("kubuddy: invalid ops base URL %q: %w", raw, err)
+			return fmt.Errorf("kubuddy: invalid ops base URL: %w", err)
 		}
 		c.opsBaseURL = u
 		return nil
@@ -115,7 +118,7 @@ func WithToken(token string) Option {
 		if t == "" {
 			return errors.New("kubuddy: token is required")
 		}
-		if strings.ContainsAny(t, " \t\r\n") {
+		if hasSpaceOrControl(t) {
 			return errors.New("kubuddy: token must not contain whitespace")
 		}
 		c.token = t
@@ -169,7 +172,7 @@ func WithHeader(key, value string) Option {
 	}
 }
 
-// WithHeaderInjector 设置动态请求头注入钩子（每请求调用；在鉴权、静态头之后执行，可覆盖）。
+// WithHeaderInjector 设置动态请求头注入钩子（每请求调用；在鉴权、静态头之后执行，匿名请求最终移除 Authorization）。
 // 典型用途：注入 traceparent / 动态签发的凭据——SDK 本身不引入 OTel 依赖。
 func WithHeaderInjector(fn func(ctx context.Context, h http.Header)) Option {
 	return func(c *config) error {
@@ -276,7 +279,7 @@ func NewClient(opts ...Option) (*Client, error) {
 	c := &Client{
 		baseURL:          cfg.baseURL,
 		opsBaseURL:       cfg.opsBaseURL,
-		httpClient:       hc,
+		httpClient:       sdkhttp.SameOrigin(hc),
 		token:            cfg.token,
 		userAgent:        cfg.userAgent,
 		extraHeaders:     cfg.extraHeaders,
@@ -375,6 +378,15 @@ func (c *Client) requestHeaderSetter(ctx context.Context, payload []byte) func(h
 		}
 		if c.headerInjector != nil {
 			c.headerInjector(ctx, h)
+		}
+		// Static headers and injectors must not accidentally re-add the
+		// service credential to an anonymous login or operational probe.
+		if skipAuthFromContext(ctx) {
+			for k := range h {
+				if strings.EqualFold(k, "Authorization") {
+					delete(h, k)
+				}
+			}
 		}
 	}
 }
@@ -541,7 +553,7 @@ func parseBaseURL(raw string) (*url.URL, error) {
 	}
 	u, err := url.Parse(httpjson.NormalizeBaseURL(raw))
 	if err != nil {
-		return nil, err
+		return nil, errors.New("malformed URL")
 	}
 	if u.Scheme != "http" && u.Scheme != "https" {
 		return nil, fmt.Errorf("scheme must be http or https, got %q", u.Scheme)
@@ -560,11 +572,15 @@ func parseBaseURL(raw string) (*url.URL, error) {
 	return u, nil
 }
 
+func hasSpaceOrControl(v string) bool {
+	return strings.ContainsFunc(v, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) })
+}
+
 func validateKeyPart(name, v string) error {
 	if v == "" {
 		return fmt.Errorf("%s is required", name)
 	}
-	if strings.ContainsAny(v, ". \t\r\n") {
+	if strings.Contains(v, ".") || hasSpaceOrControl(v) {
 		return fmt.Errorf("%s must not contain '.', whitespace, or control characters", name)
 	}
 	return nil

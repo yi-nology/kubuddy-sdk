@@ -124,6 +124,7 @@ func (c *Client) IterAuditEvents(ctx context.Context, q AuditQuery, fn func(Audi
 		return errors.New("sdk: audit query startTime is required")
 	}
 	cur := q
+	seen := map[string]bool{cur.Cursor: true}
 	for {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -133,6 +134,9 @@ func (c *Client) IterAuditEvents(ctx context.Context, q AuditQuery, fn func(Audi
 			return err
 		}
 		for _, ev := range page.Items {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			if err := fn(ev); err != nil {
 				return err
 			}
@@ -143,9 +147,10 @@ func (c *Client) IterAuditEvents(ctx context.Context, q AuditQuery, fn func(Audi
 		if page.NextCursor == "" {
 			return errors.New("sdk: audit page hasMore=true but nextCursor is empty")
 		}
-		if page.NextCursor == cur.Cursor {
+		if seen[page.NextCursor] {
 			return errors.New("sdk: audit cursor did not advance")
 		}
+		seen[page.NextCursor] = true
 		cur.Cursor = page.NextCursor
 	}
 }

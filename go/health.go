@@ -15,7 +15,7 @@ type Health struct {
 
 // Health 调用存活探针 GET /healthz（19095 端口，无需认证）。
 func (c *Client) Health(ctx context.Context) (*Health, error) {
-	resp, err := c.DoOps(ctx, http.MethodGet, PathHealthz, nil, nil)
+	resp, err := c.DoOps(skipAuth(ctx), http.MethodGet, PathHealthz, nil, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +29,7 @@ func (c *Client) Health(ctx context.Context) (*Health, error) {
 // Ready 调用就绪探针 GET /readyz（19095 端口，无需认证）。
 // 依赖不可用时服务端返回 503，本方法返回 *APIError（RawBody 即 {status,checks} 报告）。
 func (c *Client) Ready(ctx context.Context) (*Health, error) {
-	resp, err := c.DoOps(ctx, http.MethodGet, PathReadyz, nil, nil)
+	resp, err := c.DoOps(skipAuth(ctx), http.MethodGet, PathReadyz, nil, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +42,7 @@ func (c *Client) Ready(ctx context.Context) (*Health, error) {
 
 // Metrics 抓取 Prometheus 文本指标（GET /metrics，19095 端口，无需认证）。
 func (c *Client) Metrics(ctx context.Context) (string, error) {
-	resp, err := c.DoOps(ctx, http.MethodGet, PathMetrics, nil, nil)
+	resp, err := c.DoOps(skipAuth(ctx), http.MethodGet, PathMetrics, nil, nil)
 	if err != nil {
 		return "", err
 	}
