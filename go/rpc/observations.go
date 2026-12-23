@@ -9,6 +9,7 @@ import (
 	"github.com/cloudwego/kitex/client/callopt"
 
 	kubuddy "github.com/yi-nology/kubuddy-sdk/go"
+	"github.com/yi-nology/kubuddy-sdk/go/internal/observerconfig"
 )
 
 // DeploymentScope specifies the exact response expected by the caller. Only
@@ -80,15 +81,12 @@ type DeploymentSnapshot struct {
 // duplicate, truncated page, or inconsistent sample rejects the entire page.
 // Use ObserveDeployments when all expected targets are required.
 func ObserveDeploymentSnapshot(ctx context.Context, cli DeploymentReader, scope DeploymentScope) (*DeploymentSnapshot, error) {
-	const size = 32
-	if cli == nil || scope.ClusterID == "" || scope.ClusterName == "" || scope.Namespace == "" ||
-		len(scope.Targets) == 0 || len(scope.Targets) > size {
-		return nil, ErrInvalidObservation
+	const size = MaxObserverTargets
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
-	for name, container := range scope.Targets {
-		if name == "" || container == "" {
-			return nil, ErrInvalidObservation
-		}
+	if cli == nil || !observerconfig.ClusterID(scope.ClusterID) || !observerconfig.ClusterName(scope.ClusterName) || !validTargets(scope) {
+		return nil, ErrInvalidObservation
 	}
 	id, group, resource, n, limit := scope.ClusterID, "apps", "deployments", int64(1), int64(size)
 	page, err := cli.ListK8sObjects(ctx, &ListK8sObjectsReq{
@@ -97,51 +95,28 @@ func ObserveDeploymentSnapshot(ctx context.Context, cli DeploymentReader, scope 
 	if err != nil {
 		return nil, err
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if page == nil || page.PageNum != 1 || page.PageSize != size || len(page.List) > len(scope.Targets) || page.Total != int64(len(page.List)) {
 		return nil, ErrInvalidObservation
 	}
 	out := make(map[string]DeploymentObservation, len(page.List))
-	ids, uids, pods := map[string]bool{}, map[string]bool{}, map[string]bool{}
-	var synced, observed int64
+	var batch observationBatch
 	for _, item := range page.List {
-		if item == nil || item.Id == "" || ids[item.Id] || item.DeleteTime != "" || len(item.PayloadJson) > 128<<10 ||
-			item.ClusterId != scope.ClusterID || item.ClusterName != scope.ClusterName {
+		if item == nil || len(item.PayloadJson) > 128<<10 || item.DeleteTime != "" {
 			return nil, ErrInvalidObservation
 		}
-		ids[item.Id] = true
 		var v DeploymentObservation
-		var obj struct {
-			APIVersion string `json:"apiVersion"`
-			Kind       string `json:"kind"`
-			Metadata   struct {
-				Name            string `json:"name"`
-				Namespace       string `json:"namespace"`
-				UID             string `json:"uid"`
-				ResourceVersion string `json:"resourceVersion"`
-			} `json:"metadata"`
-		}
 		if json.Unmarshal([]byte(item.PayloadJson), &v) != nil || v.ID != item.Id || v.ClusterID != item.ClusterId ||
-			v.ClusterName != item.ClusterName || v.DeleteTime != nil || v.HealthValue != item.HealthValue ||
-			json.Unmarshal(v.Data, &obj) != nil || obj.Kind != "Deployment" || obj.APIVersion != "apps/v1" ||
-			obj.Metadata.Namespace != scope.Namespace || obj.Metadata.UID == "" || uids[obj.Metadata.UID] || obj.Metadata.ResourceVersion == "" {
+			v.ClusterName != item.ClusterName || v.HealthValue != item.HealthValue {
 			return nil, ErrInvalidObservation
 		}
-		uids[obj.Metadata.UID] = true
-		name, r := obj.Metadata.Name, v.Rollout
-		container, ok := scope.Targets[name]
-		if !ok || out[name].ID != "" || r.Schema != 1 || r.Container != container || r.SyncedAt <= 0 ||
-			r.ObservedAt <= 0 || r.Pods == nil || len(r.Pods) > 100 ||
-			(synced != 0 && (r.SyncedAt != synced || r.ObservedAt != observed)) {
-			return nil, ErrInvalidObservation
+		d, err := batch.add(scope, v)
+		if err != nil {
+			return nil, err
 		}
-		for _, pod := range r.Pods {
-			if pod.Name == "" || pods[pod.Name] || pod.Restarts < 0 {
-				return nil, ErrInvalidObservation
-			}
-			pods[pod.Name] = true
-		}
-		synced, observed = r.SyncedAt, r.ObservedAt
-		out[name] = v
+		out[d.Name] = v
 	}
 	snapshot := &DeploymentSnapshot{Items: out}
 	for name := range scope.Targets {
@@ -151,4 +126,40 @@ func ObserveDeploymentSnapshot(ctx context.Context, cli DeploymentReader, scope 
 	}
 	slices.Sort(snapshot.Missing)
 	return snapshot, nil
+}
+
+// Revalidate snapshots before assessment too. Snapshots are exported values
+// and may have been saved, decoded or modified since the wire read.
+type observationBatch struct {
+	ids, names, uids, pods map[string]bool
+	synced, observed       int64
+}
+
+func (b *observationBatch) add(scope DeploymentScope, v DeploymentObservation) (DeploymentState, error) {
+	if b.ids == nil {
+		b.ids, b.names, b.uids, b.pods = map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
+	}
+	var obj deploymentJSON
+	if v.ID == "" || b.ids[v.ID] || v.ClusterID != scope.ClusterID || v.ClusterName != scope.ClusterName ||
+		v.DeleteTime != nil || len(v.Data) > 128<<10 || json.Unmarshal(v.Data, &obj) != nil ||
+		obj.Kind != "Deployment" || obj.APIVersion != "apps/v1" || obj.Metadata.Namespace != scope.Namespace ||
+		obj.Metadata.UID == "" || b.uids[obj.Metadata.UID] || obj.Metadata.ResourceVersion == "" {
+		return DeploymentState{}, ErrInvalidObservation
+	}
+	name, r := obj.Metadata.Name, v.Rollout
+	container, ok := scope.Targets[name]
+	if !ok || b.names[name] || r.Schema != 1 || r.Container != container || r.SyncedAt <= 0 ||
+		r.ObservedAt <= 0 || r.Pods == nil || len(r.Pods) > 100 ||
+		(b.synced != 0 && (r.SyncedAt != b.synced || r.ObservedAt != b.observed)) {
+		return DeploymentState{}, ErrInvalidObservation
+	}
+	for _, pod := range r.Pods {
+		if !observerconfig.Name(pod.Name) || b.pods[pod.Name] || pod.Restarts < 0 {
+			return DeploymentState{}, ErrInvalidObservation
+		}
+		b.pods[pod.Name] = true
+	}
+	b.ids[v.ID], b.names[name], b.uids[obj.Metadata.UID] = true, true, true
+	b.synced, b.observed = r.SyncedAt, r.ObservedAt
+	return obj.state(container), nil
 }

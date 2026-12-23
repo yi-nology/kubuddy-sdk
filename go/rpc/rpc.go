@@ -11,21 +11,22 @@
 // 五个只读方法：ListClusters / GetCluster / ListK8sObjects / ListChangePlans / GetChangePlan。
 // 写操作（导入/删除集群、审批/回滚计划）不在 RPC 契约内，请走 MCP 工具或 REST。
 //
-// 最小示例：
+// 服务端进程优先使用 NewReader 或 NewDeploymentObserver。二者都要求提供 NNS 客户端。
+// NewClient 保留原始 Thrift 接口，并允许在本地测试中指定直连地址。
 //
-//	cli, err := rpc.NewClient(
-//		rpc.WithNNS(nnsClient),
-//		rpc.WithAccessKey("AK", "SK"),
-//	)
-//	if err != nil { ... }
-//	pageNum, pageSize := int64(1), int64(20)
-//	resp, err := cli.ListClusters(ctx, &rpc.ListClustersReq{PageNum: &pageNum, PageSize: &pageSize})
+//	reader, err := rpc.NewReader(nnsClient, rpc.WithAccessKey(ak, sk))
+//	if err != nil { return err }
+//	for cluster, err := range reader.IterClusters(ctx, rpc.ClusterQuery{HealthStatus: "ready"}) {
+//	    if err != nil { return err }
+//	    handle(cluster.Metadata.UID)
+//	}
 package rpc
 
 import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -92,6 +93,7 @@ type options struct {
 	rpcTimeout     time.Duration
 	connectTimeout time.Duration
 	accessKey      string
+	provider       AccessKeyProvider
 }
 
 // Option 配置 RPC 客户端。
@@ -109,11 +111,11 @@ func WithNNS(svcClient *nnsclient.ServiceClient) Option {
 // WithFallbackAddr 设置直连兜底地址（不经服务发现，仅测试回环 / 本地 / 联调冒烟）。
 func WithFallbackAddr(addr string) Option {
 	return func(o *options) error {
-		addr = strings.TrimSpace(addr)
-		if addr == "" {
+		trimmed := strings.TrimSpace(addr)
+		if trimmed == "" {
 			return errors.New("rpc: fallback address is empty")
 		}
-		o.fallbackAddr = addr
+		o.fallbackAddr = trimmed
 		return nil
 	}
 }
@@ -157,16 +159,46 @@ func WithAccessKey(accessKey, secretKey string) Option {
 // WithAccessKeyToken 直接设置已拼接好的 <AK>.<SK> 凭据串。
 func WithAccessKeyToken(token string) Option {
 	return func(o *options) error {
-		token = strings.TrimSpace(token)
-		if token == "" {
+		trimmed := strings.TrimSpace(token)
+		if trimmed == "" {
 			return ErrMissingAccessKey
 		}
-		if hasSpaceOrControl(token) {
-			return errors.New("rpc: access key token must not contain whitespace")
+		if !validAccessKeyToken(trimmed) {
+			return ErrInvalidCredential
 		}
-		o.accessKey = token
+		o.accessKey = trimmed
 		return nil
 	}
+}
+
+// AccessKeyProvider returns one complete AK.SK for this call. Providers may
+// run concurrently. Errors must never cause reuse of a previously issued key.
+type AccessKeyProvider func(context.Context) (string, error)
+
+// WithAccessKeyProvider selects a rotating credential instead of a static key.
+// The SDK masks provider errors to avoid including file contents in logs.
+func WithAccessKeyProvider(provider AccessKeyProvider) Option {
+	return func(o *options) error {
+		if provider == nil || o.provider != nil {
+			return ErrInvalidCredential
+		}
+		o.provider = provider
+		return nil
+	}
+}
+
+var (
+	ErrInvalidCredential = errors.New("rpc: invalid or unavailable service credential")
+	ErrMissingNNS        = errors.New("rpc: NNS service discovery is required")
+)
+
+// NewServiceClient requires the caller's NNS client. Unlike NewClient it never
+// selects a loopback address when service discovery is unavailable.
+func NewServiceClient(svc *nnsclient.ServiceClient, opts ...Option) (Client, error) {
+	if svc == nil {
+		return nil, ErrMissingNNS
+	}
+	return NewClient(append(slices.Clone(opts), WithNNS(svc))...)
 }
 
 // NewClient 构造 kubuddy RPC 客户端（服务发现经 oekit NNS；无 NNS 时走直连兜底地址）。
@@ -189,8 +221,11 @@ func NewClient(opts ...Option) (Client, error) {
 			return nil, err
 		}
 	}
-	if o.accessKey == "" {
+	if o.accessKey == "" && o.provider == nil {
 		return nil, ErrMissingAccessKey
+	}
+	if o.accessKey != "" && o.provider != nil {
+		return nil, ErrInvalidCredential
 	}
 
 	var dial client.Option
@@ -204,22 +239,41 @@ func NewClient(opts ...Option) (Client, error) {
 		client.WithRPCTimeout(o.rpcTimeout),
 		client.WithConnectTimeout(o.connectTimeout),
 		ekitkitex.WithBizErrorBridge(),
-		client.WithMiddlewareBuilder(accessKeyMiddlewareBuilder(o.accessKey)),
+		client.WithMiddlewareBuilder(accessKeyMiddlewareBuilder(o.accessKey, o.provider)),
 	}
 	clientOpts = append(clientOpts, kitexotel.NewTracingClientOptions()...)
 	return kubuddyrpcservice.NewClient(DiscoveryName, clientOpts...)
 }
 
 // accessKeyMiddlewareBuilder 把服务身份凭据注入 outgoing metainfo。
-func accessKeyMiddlewareBuilder(accessKey string) endpoint.MiddlewareBuilder {
+func accessKeyMiddlewareBuilder(accessKey string, provider AccessKeyProvider) endpoint.MiddlewareBuilder {
 	return func(ctx context.Context) endpoint.Middleware {
 		return func(next endpoint.Endpoint) endpoint.Endpoint {
 			return func(ctx context.Context, req, resp any) error {
-				ctx = metainfo.WithPersistentValue(ctx, AccessKeyMetaKey, accessKey)
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+				token := accessKey
+				if provider != nil {
+					value, err := provider(ctx)
+					if ctxErr := ctx.Err(); ctxErr != nil {
+						return ctxErr
+					}
+					if err != nil || !validAccessKeyToken(value) {
+						return ErrInvalidCredential
+					}
+					token = value
+				}
+				ctx = metainfo.WithPersistentValue(ctx, AccessKeyMetaKey, token)
 				return next(ctx, req, resp)
 			}
 		}
 	}
+}
+
+func validAccessKeyToken(token string) bool {
+	ak, sk, ok := strings.Cut(token, ".")
+	return ok && ak != "" && sk != "" && !strings.Contains(sk, ".") && !hasSpaceOrControl(token)
 }
 
 func validateKeyPart(name, v string) error {
