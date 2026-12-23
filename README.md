@@ -3,11 +3,13 @@
 其他服务对接 **kubuddy-service**（Kubernetes 多集群管控平台）的多语言 SDK 单体仓库：
 语言无关契约集中在 `spec/`，各语言实现放在独立目录、独立版本演进。
 
+**服务间接入**请从 [Go 接入指南](go/SERVICE_INTEGRATION.md) 开始。普通服务使用 `rpc.NewReader` 查询集群、缓存对象和变更计划。发布中心使用 `rpc.NewDeploymentObserver` 在授权范围内核对 Deployment 和 Pod。两者复用调用方的 NNS 客户端。
+
 ## 语言矩阵
 
 | 语言 | 目录 | 模块 / 包 | 当前版本 | 状态 |
 | --- | --- | --- | --- | --- |
-| Go | [`go/`](go/README.md) | `github.com/yi-nology/kubuddy-sdk/go` | `go/v0.3.0` | ✅ 可用：REST + MCP + RPC + 19095 运维面，支持受限的 Deployment 和 Pod 核对 |
+| Go | [`go/`](go/README.md) | `github.com/yi-nology/kubuddy-sdk/go` | `go/v0.5.0` | ✅ 可用：REST + MCP + RPC + 19095 运维面，支持受限的 Deployment 和 Pod 核对 |
 | Python | [`python/`](python/README.md) | `kubuddy-sdk`（规划） | — | 📋 规划中（目录与选型已定） |
 | Java | [`java/`](java/README.md) | `cn.kubuddy:kubuddy-sdk`（规划） | — | 📋 规划中 |
 | Rust | [`rust/`](rust/README.md) | `kubuddy-sdk`（规划） | — | 📋 规划中 |
@@ -21,7 +23,7 @@
 kubuddy-sdk/
 ├── spec/                       语言无关契约（单一真相源快照）
 │   ├── conventions.md          跨语言行为约定
-│   ├── rest/routes.json        185 条 REST 路由目录 + 41 个 MCP 工具名
+│   ├── rest/routes.json        184 条 REST 路由目录 + 41 个 MCP 工具名
 │   ├── openapi/                kubuddy-sdk.openapi.yaml（SDK 已类型化覆盖面）
 │   ├── mcp/tools.json          MCP 全量工具清单（tools[] + inputSchema）
 │   ├── rpc/kubuddy.thrift      Kitex RPC 契约（5 个只读方法）
@@ -31,6 +33,9 @@ kubuddy-sdk/
 │   ├── *.go                    根包 kubuddy：REST + 19095 运维面
 │   ├── mcp/                    MCP 客户端（JSON-RPC 2.0 + SSE）
 │   ├── rpc/                    Kitex RPC 客户端（rpc/internal/kubuddyrpc 为生成代码）
+│   ├── cmd/kubuddy-observer/   离线生成、核对和撤销授权
+│   ├── examples/integration/   可编译的服务端适配示例
+│   ├── SERVICE_INTEGRATION.md  凭据轮换、类型化查询与部署核对
 │   ├── README.md               Go SDK 详细文档
 │   └── .golangci.yml
 ├── python/                     Python SDK（规划中，见目录内 README）
@@ -46,23 +51,26 @@ kubuddy-sdk/
 ## Go SDK 快速开始
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.3.0
+go get github.com/yi-nology/kubuddy-sdk/go@v0.5.0
 ```
+
+复用服务进程已有的 `*nnsclient.ServiceClient`，传入独立机器凭据。以下片段使用 `github.com/yi-nology/kubuddy-sdk/go/rpc`。
 
 ```go
-import (
-    "github.com/yi-nology/kubuddy-sdk/go"
-    "github.com/yi-nology/kubuddy-sdk/go/mcp"
-    "github.com/yi-nology/kubuddy-sdk/go/rpc"
-)
-
-cli, err := kubuddy.NewClient(
-    kubuddy.WithBaseURL("http://kubuddy.kuboard.svc:9090"),
-    kubuddy.WithAccessKey(ak, sk),
-    kubuddy.WithOpsBaseURL("http://kubuddy.kuboard.svc:19095"),
-)
-page, err := cli.ListClusters(ctx, kubuddy.ClusterListQuery{PageNum: 1, PageSize: 20})
+reader, err := rpc.NewReader(nns, rpc.WithAccessKey(ak, sk))
+if err != nil {
+    return err
+}
+page, err := reader.ListClusters(ctx, rpc.ClusterQuery{HealthStatus: "ready"})
+if err != nil {
+    return err
+}
+for _, cluster := range page.List {
+    handleCluster(cluster.Metadata.UID, cluster.Metadata.Name)
+}
 ```
+
+查看[可编译示例](go/examples/integration/service.go)和[凭据轮换步骤](go/SERVICE_INTEGRATION.md)。
 
 三个对接面：REST（主端口 9090，机器 `<AK>.<SK>` 只读 / 人类 JWT）、MCP（`POST /mcp`，
 JSON-RPC 2.0 + SSE）、Kitex RPC（9091，NNS `kubuddy-rpc`，只读 5 方法）；另有 19095

@@ -1,0 +1,26 @@
+# Go SDK 更新记录
+
+## go/v0.5.0
+
+适用于 KuBuddy Server v0.5.0。Go 最低版本为 1.26，保留 v0.3.0 的模块路径和依赖下限。
+
+```bash
+go get github.com/yi-nology/kubuddy-sdk/go@v0.5.0
+go install github.com/yi-nology/kubuddy-sdk/go/cmd/kubuddy-observer@v0.5.0
+```
+
+### 服务间读取
+
+- 新增 `rpc.NewReader` 和 `rpc.WrapReader`，覆盖五个只读查询和三个分页迭代器。返回类型与 REST 共用，自动核对身份和分页，省去手动解析 `PayloadJson`。计划详情省略审批令牌。
+- `rpc.NewServiceClient` 强制使用 NNS。`WithAccessKeyProvider` 支持每次调用读取新凭据。`rpc.Classify` 和 `rpc.Code` 支持按错误类别与业务码处理。
+- `rpc.NewDeploymentObserver` 支持独立的观察凭据、目录挂载轮换、集群白名单和并发上限。`Check` 或 `AssessDeployments` 能区分匹配、缺失、过期、滚动中和漂移。支持业务自有仓库规则和可信多架构摘要映射。
+- `kubuddy-observer` 在本机追加、核对或撤销独立授权，保留其余服务的授权和原输入文件。全体服务端副本升级至 v0.5.0 后再使用数组策略。
+
+### 升级时注意
+
+- `NewClient`、原始 Kitex 方法、`ObserveDeployments` 和 `ObserveDeploymentSnapshot` 保留。无效组合凭据、删除标记、错误对象标识与重复数据会被拒绝。观察凭据与通用机器凭据应分开配置。
+- 默认 User-Agent 更新为 `kubuddy-sdk-go/0.5.0`。登录、探针和指标移除认证头。REST 和 MCP 不跟随跨源跳转，写请求不自动重放。审计遍历检测循环游标。
+- MCP 并发调用共享会话初始化，等待方可取消。响应 ID 错误或重复会报错。会话失效时只对 `ping` 和 `tools/list` 自动恢复一次，工具调用不会自动重放。
+- 契约目录与服务端 184 条路由、41 个 MCP 工具和五个 RPC 方法对齐。OIDC 登出使用认证路由。
+
+[服务接入与迁移指南](https://github.com/yi-nology/kubuddy-sdk/blob/go/v0.5.0/go/SERVICE_INTEGRATION.md) · [Go 适配示例](https://github.com/yi-nology/kubuddy-sdk/blob/go/v0.5.0/go/examples/integration/service.go) · [服务端发布](https://github.com/yi-nology/kubuddy-service/releases/tag/v0.5.0)

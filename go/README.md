@@ -3,15 +3,16 @@
 模块路径：`github.com/yi-nology/kubuddy-sdk/go`（tag 前缀 `go/vX.Y.Z`）。
 本包是 [kubuddy-sdk](../README.md) 多语言仓的 Go 实现；共享契约在 [`../spec/`](../spec/README.md)。
 
+**服务间接入**请先看 [Go 服务接入 KuBuddy](SERVICE_INTEGRATION.md)，包含按服务分配和轮换观察凭据、直接使用 NNS、类型化读取、状态判定和 [v0.5.0 迁移说明](CHANGELOG.md)。
+
 ## 安装
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.3.0
+go get github.com/yi-nology/kubuddy-sdk/go@v0.5.0
 ```
 
 要求 Go ≥ `go.mod` 的 go 指令（当前 1.26.0）。根包 `kubuddy` 与 `mcp` 包只依赖标准库与
-零三方依赖的 `github.com/oekit/pkg`；只有 `rpc` 包引入 Kitex / oekit NNS 依赖
-（版本与 kubuddy-service 对齐）。
+零三方依赖的 `github.com/oekit/pkg`；只有 `rpc` 包引入 Kitex / oekit NNS 依赖。当前保留 `oekit/pkg v0.85.0`、`oekit/kitex v0.12.0` 和 `oekit/nns v0.14.2` 的依赖下限。
 
 ## 三个对接面 + 运维面
 
@@ -31,8 +32,8 @@ go get github.com/yi-nology/kubuddy-sdk/go@v0.3.0
 - 登录：`Login`（Base64 口令换 JWT，匿名端点不发已配置机器凭据）
 - 运维：`ListAuditEvents` / `IterAuditEvents` / `Health` / `Ready` / `Metrics`
 - MCP：`Initialize` / `ListTools` / `CallTool` / `CallToolJSON` / `Ping`
-- RPC：5 个只读方法（类型别名 re-export）
-- 其余 185 条路由可用 `Do` / `DoOps` / `DoEnvelope` 直调。
+- RPC 提供五个类型化只读方法、分页迭代、按范围核对部署及底层 Kitex 别名。
+- 完整目录收录 184 条路由。其他 HTTP 接口可用 `Do`、`DoOps` 或 `DoEnvelope` 调用。
 
 ## REST 快速开始
 
@@ -64,7 +65,7 @@ objects, err := cli.ListCachedObjects(ctx, kubuddy.ClusterCacheQuery{
 | `WithAccessKey(ak, sk)` | 机器凭据 `<AK>.<SK>`；与 `WithToken` 互斥 |
 | `WithToken(jwt)` | 人类会话 JWT |
 | `WithHTTPClient` / `WithTimeout` | 自定义 `*http.Client` / 单请求超时（默认 30s） |
-| `WithUserAgent` | 默认 `kubuddy-sdk-go/0.2.1` |
+| `WithUserAgent` | 默认 `kubuddy-sdk-go/0.5.0` |
 | `WithHeader(k, v)` / `WithHeaderInjector(fn)` | 静态附加头 / 每请求动态头（traceparent、动态凭据；本 SDK 不引入 OTel 依赖） |
 | `WithRetry(max, base)` / `WithRetryJitter(0~1)` | 只读请求重试次数与退避（默认 2 次 / 200ms / 20% 单边向上抖动 / 上限 5s） |
 | `WithMaxResponseBytes(n)` | 响应体上限（默认 64 MiB；超限返回 `ErrResponseTooLarge`） |
@@ -76,7 +77,8 @@ objects, err := cli.ListCachedObjects(ctx, kubuddy.ClusterCacheQuery{
   `AUTH_ACCEPT_ACCESS_KEY=1`，且**只放行 GET/HEAD** 与 `/api/**`（登录域除外）、`/k8s-api/**`；
   RBAC 照常生效。写操作（含变更计划审批）需人类 JWT（`WithToken`）或走 MCP 审批流。
 - `WithToken(jwt)` 与 `WithAccessKey` 互斥；都不设时可调匿名端点。
-- `Login` 发出的请求不会携带已配置的 AK.SK 头。
+- `Login`、`Health`、`Ready` 和 `Metrics` 在请求头注入后移除 `Authorization`。`ListAuditEvents` 保留认证。
+- REST 与 MCP 仅允许 GET、HEAD 和 OPTIONS 在同一来源内跟随跳转，请直接配置服务的最终地址。
 
 ### 错误模型
 
@@ -167,7 +169,7 @@ err = mcpCli.CallToolJSON(ctx, "list_clusters", map[string]any{}, &out)
 ```
 
 - 首次调用自动 `initialize`（JSON 响应 + `Mcp-Session-Id` 头）与 `notifications/initialized`；其余方法
-  走 SSE 帧响应（`data:<json>`）。会话过期（404 `Session not found`）自动重建并**重试一次**。
+  可走 SSE 帧响应（`data:<json>`）。收到 404 `Session not found` 后，`ping` 和 `tools/list` 会重建会话并重试一次，`tools/call` 直接返回 `ErrSessionNotFound`，避免重复执行工具。
 - 鉴权只认 `<AK>.<SK>`（JWT 一律 401）。`tools/list` 是逐用户裁剪子集；全量清单见
   [`../spec/mcp/tools.json`](../spec/mcp/tools.json)。
 - `CallTool` 返回 `*CallToolResult`（`IsError` 为工具级错误）；`CallToolJSON` 自动把 text content
@@ -175,22 +177,29 @@ err = mcpCli.CallToolJSON(ctx, "list_clusters", map[string]any{}, &out)
   `*mcp.HTTPError`（哨兵 `ErrUnauthorized` / `ErrForbidden` / `ErrSessionNotFound` / `ErrResponseTooLarge`）。
 - 传输同样经 `oekit/pkg/httpjson.DoRaw`（`WithMaxResponseBytes` 默认 64 MiB）。
 - 未复用 `oekit/pkg/sse.FrameReader`：其单行上限 1 MiB，而 MCP 响应把整帧 JSON 写成单个 `data:` 行
-  （大对象/日志类工具可超 1 MiB）；SDK 内置解析保留 16 MiB 行上限并遵循 SSE 帧语义。
+  （大对象/日志类工具可超 1 MiB）；SDK 按整体响应体上限读取并核对 JSON-RPC 请求 ID，避免截断或串用其他请求的结果。
 
 ## RPC 客户端（`rpc` 包）
 
-```go
-import "github.com/yi-nology/kubuddy-sdk/go/rpc"
+生产服务优先用 `NewReader`。它直接返回根包的类型，业务错误可用 `errors.Is` 分类。
 
-rpcCli, err := rpc.NewClient(rpc.WithNNS(nnsClient), rpc.WithAccessKey(ak, sk))
-pageNum, pageSize := int64(1), int64(20)
-resp, err := rpcCli.ListClusters(ctx, &rpc.ListClustersReq{PageNum: &pageNum, PageSize: &pageSize})
+```go
+reader, err := rpc.NewReader(nnsClient, rpc.WithAccessKey(ak, sk))
+if err != nil {
+    return err
+}
+page, err := reader.ListK8sObjects(ctx, rpc.ObjectQuery{
+    ClusterID: id, APIGroup: "apps", Resource: "deployments",
+})
+if err != nil {
+    return err
+}
+for _, item := range page.List {
+    handle(item.ID, item.Data)
+}
 ```
 
-- 只读 5 方法；发现名 `kubuddy-rpc`（NNS 分名注册），直连 `WithFallbackAddr("127.0.0.1:9091")` 仅本地/联调；
-  视图带 `PayloadJson`（REST 原文）；生成类型以别名 re-export，消费方无需引 internal 包。
-- 服务端类型化业务错误走 Kitex biz-status（eKit 桥），调用方 `errors.As` 到 eKit `BizError`。
-- 契约来源与同步步骤见 [`../spec/README.md`](../spec/README.md) 与 `tools/sync-spec.py`。
+已有 Kitex 客户端可传给 `rpc.WrapReader`，或继续调用原始 Thrift 方法读取 `PayloadJson`。`NewServiceClient` 强制使用传入的 NNS 实例，`NewClient` 仍支持本地直连。处理原始错误时可使用 `rpc.Code`、`rpc.Classify` 和 `errors.As`。查询条件和所有方法见[接入指南](SERVICE_INTEGRATION.md)。
 
 ## 任意路由
 
@@ -215,13 +224,15 @@ golangci-lint run
 只读重试与 `Retry-After` 退避、响应体上限、新端点与登录契约；并读取
 [`../spec/fixtures`](../spec/fixtures/README.md) 做跨语言一致性断言（单独运行本模块包副本时自动跳过）。
 
-### 只读核对 Deployment 与运行中的 Pod
+## 只读核对 Deployment 与运行中的 Pod
+
+新服务可使用 `rpc.NewDeploymentObserver` 自动读取轮换凭据，并通过 `Check` 一次完成采样与核对。参考[完整示例](examples/integration/service.go)和[服务接入指南](SERVICE_INTEGRATION.md)。以下保留 v0.3.0 的底层接法。
 
 Go SDK `v0.3.0` 新增此功能。服务端需支持 `rollout.schema=1` 并启用观察策略。集群与工作负载范围由运维端固定。
 本地 `Targets` 只校验响应，无法通过请求扩大读取范围。服务端未启用时不会降级为通用查询。
 
 ```go
-cli, err := rpc.NewClient(rpc.WithNNS(nnsClient), rpc.WithAccessKeyToken(observerToken),
+cli, err := rpc.NewServiceClient(nnsClient, rpc.WithAccessKeyToken(observerToken),
     rpc.WithRPCTimeout(6*time.Second))
 if err != nil { return err }
 views, err := rpc.ObserveDeployments(ctx, cli, rpc.DeploymentScope{
@@ -243,5 +254,5 @@ view := views["api"]
 排序放在 `Missing`。缺失项必须标为未知。分页截断、目标越界、重复 UID、混合时刻或响应损坏
 都会拒绝整次采样。两种调用均只读一页，不传递自定义筛选条件。
 
-从 `v0.2.1` 升级无需修改已有调用。此版使用 `github.com/oekit/pkg v0.85.0`，避免强制引入
+从 v0.3.0 迁移时请核对[行为变化](CHANGELOG.md)。此版使用 `github.com/oekit/pkg v0.85.0`，避免强制引入
 `v0.86.0` 的 SSE 接口变更。应用可用 `go list -m github.com/oekit/pkg` 检查最终选中版本。
