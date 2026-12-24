@@ -157,6 +157,8 @@ func WithUserAgent(ua string) Option {
 }
 
 // WithHeader 追加一个静态请求头（同名头可多次设置，按 Add 语义追加）。
+// 例外：Content-Type 采用覆盖语义（最后一次设置生效，不追加重复值），优先级高于
+// SDK 为 JSON 请求体自动设置的 application/json；WithHeaderInjector 仍在其后执行。
 // 典型用途：网关路由头、租户标识；鉴权头仍由 WithAccessKey / WithToken 管理。
 func WithHeader(key, value string) Option {
 	return func(c *config) error {
@@ -314,6 +316,9 @@ type Response struct {
 //
 // path 形如 /api/cluster.kuboard.cn/v4/cluster（已转义的路径段原样保留）；
 // query 可为 nil；body 为 nil、[]byte、string、io.Reader 或可 JSON 序列化的值。
+// 只有可 JSON 序列化的 body 才自动带 Content-Type: application/json；[]byte / string /
+// io.Reader 原始 body 不自动设置 Content-Type（由调用方通过 WithHeader("Content-Type", ...)
+// 指定，例如 /k8s-api 的 YAML 或 strategic-merge-patch）。
 // 2xx 返回 Response；非 2xx 返回 *APIError（原始响应体在 RawBody）。
 // 只有 GET/HEAD/OPTIONS 会在网络错误、429、5xx 时按 WithRetry 重试。
 // 传输层由 oekit/pkg/httpjson.DoRaw 承担（限容读体 / 连接复用排空 / 响应头快照）。
@@ -354,14 +359,16 @@ func skipAuth(ctx context.Context) context.Context {
 	return context.WithValue(ctx, skipAuthKey{}, true)
 }
 
-func (c *Client) requestHeaderSetter(ctx context.Context, payload []byte) func(http.Header) {
+// requestHeaderSetter 构造每请求头注入函数。
+// contentType 只对 JSON 序列化的请求体非空；原始 body 的 Content-Type 由调用方显式指定。
+func (c *Client) requestHeaderSetter(ctx context.Context, contentType string) func(http.Header) {
 	return func(h http.Header) {
 		h.Set("Accept", "application/json")
 		if c.userAgent != "" {
 			h.Set("User-Agent", c.userAgent)
 		}
-		if len(payload) > 0 {
-			h.Set("Content-Type", "application/json")
+		if contentType != "" {
+			h.Set("Content-Type", contentType)
 		}
 		if !skipAuthFromContext(ctx) {
 			if c.accessKeyToken != "" {
@@ -374,7 +381,12 @@ func (c *Client) requestHeaderSetter(ctx context.Context, payload []byte) func(h
 			h.Set(RequestIDHeader, rid)
 		}
 		for _, kv := range c.extraHeaders {
-			h.Add(kv[0], kv[1])
+			if kv[0] == "Content-Type" {
+				// Content-Type 覆盖自动设置（最后一次 WithHeader 生效），避免重复头。
+				h.Set("Content-Type", kv[1])
+			} else {
+				h.Add(kv[0], kv[1])
+			}
 		}
 		if c.headerInjector != nil {
 			c.headerInjector(ctx, h)
@@ -405,7 +417,7 @@ func (c *Client) do(ctx context.Context, base *url.URL, method, path string, que
 	if err != nil {
 		return nil, err
 	}
-	payload, err := encodeBody(body)
+	payload, contentType, err := encodeBody(body)
 	if err != nil {
 		return nil, fmt.Errorf("kubuddy: encode request body: %w", err)
 	}
@@ -423,7 +435,7 @@ func (c *Client) do(ctx context.Context, base *url.URL, method, path string, que
 			Method: method,
 			URL:    target,
 			Body:   payload,
-			Header: c.requestHeaderSetter(ctx, payload),
+			Header: c.requestHeaderSetter(ctx, contentType),
 		}, c.maxResponseBytes)
 		if doErr != nil {
 			if ctxErr := ctx.Err(); ctxErr != nil {
@@ -521,22 +533,26 @@ func retryableStatus(status int) bool {
 	}
 }
 
-func encodeBody(body any) ([]byte, error) {
+// encodeBody 编码请求体并返回默认 Content-Type。
+// 仅 JSON 序列化分支返回 application/json；原始 body（[]byte/string/io.Reader）返回空，
+// 由调用方通过 WithHeader("Content-Type", ...) 或 WithHeaderInjector 指定。
+func encodeBody(body any) ([]byte, string, error) {
 	switch v := body.(type) {
 	case nil:
-		return nil, nil
+		return nil, "", nil
 	case []byte:
-		return v, nil
+		return v, "", nil
 	case string:
-		return []byte(v), nil
+		return []byte(v), "", nil
 	case io.Reader:
-		return io.ReadAll(v)
+		b, err := io.ReadAll(v)
+		return b, "", err
 	default:
 		b, err := json.Marshal(v)
 		if err != nil {
-			return nil, err
+			return nil, "", err
 		}
-		return b, nil
+		return b, "application/json", nil
 	}
 }
 

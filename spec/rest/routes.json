@@ -8,6 +8,7 @@
     {
       "method": "GET",
       "path": "/api/anonymous.kuboard.cn/v4/branding",
+      "registeredPath": "/api/anonymous.kuboard.cn/v4/branding",
       "operationId": "getConfigBranding",
       "controller": "AnonymousController",
       "tag": "Anonymous",
@@ -19,6 +20,7 @@
     {
       "method": "GET",
       "path": "/api/anonymous.kuboard.cn/v4/login-config",
+      "registeredPath": "/api/anonymous.kuboard.cn/v4/login-config",
       "operationId": "getLoginConfig",
       "controller": "AnonymousController",
       "tag": "Anonymous",
@@ -30,6 +32,7 @@
     {
       "method": "GET",
       "path": "/api/audit.kuboard.cn/v4/audit-event",
+      "registeredPath": "/api/audit.kuboard.cn/v4/audit-event",
       "operationId": "listAuditEvent",
       "controller": "AuditEventController",
       "tag": "AuditEvent",
@@ -174,6 +177,7 @@
     {
       "method": "GET",
       "path": "/api/audit.kuboard.cn/v4/revision-history",
+      "registeredPath": "/api/audit.kuboard.cn/v4/revision-history",
       "operationId": "listRevisionHistory",
       "controller": "AuditEventController",
       "tag": "AuditEvent",
@@ -258,6 +262,7 @@
     {
       "method": "GET",
       "path": "/api/audit.kuboard.cn/v4/audit-event/{uid}",
+      "registeredPath": "/api/audit.kuboard.cn/v4/audit-event/:uid",
       "operationId": "getAuditEvent",
       "controller": "AuditEventController",
       "tag": "AuditEvent",
@@ -282,6 +287,7 @@
     {
       "method": "GET",
       "path": "/api/audit.kuboard.cn/v4/audit-event/session-summary",
+      "registeredPath": "/api/audit.kuboard.cn/v4/audit-event/session-summary",
       "operationId": "listAuditSessionSummary",
       "controller": "AuditEventController",
       "tag": "AuditEvent",
@@ -414,6 +420,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/authority-option",
+      "registeredPath": "/api/auth.kuboard.cn/v4/authority-option",
       "operationId": "getAuthorityOptions",
       "controller": "AuthorityOptionController",
       "tag": "AuthorityOption",
@@ -444,6 +451,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/authority-option/catalog",
+      "registeredPath": "/api/auth.kuboard.cn/v4/authority-option/catalog",
       "operationId": "getAuthorityCatalog",
       "controller": "AuthorityOptionController",
       "tag": "AuthorityOption",
@@ -474,6 +482,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/group",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group",
       "operationId": "createGroup",
       "controller": "GroupController",
       "tag": "Group",
@@ -483,7 +492,7 @@
       "params": [
         {
           "name": "group",
-          "in": "query",
+          "in": "body",
           "type": "KuboardGroup",
           "required": true
         }
@@ -492,6 +501,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/group",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group",
       "operationId": "listGroup",
       "controller": "GroupController",
       "tag": "Group",
@@ -570,6 +580,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group/:uid",
       "operationId": "getGroupByUid",
       "controller": "GroupController",
       "tag": "Group",
@@ -588,6 +599,7 @@
     {
       "method": "PUT",
       "path": "/api/auth.kuboard.cn/v4/group/{uid}",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group/:uid",
       "operationId": "updateGroup",
       "controller": "GroupController",
       "tag": "Group",
@@ -603,7 +615,7 @@
         },
         {
           "name": "group",
-          "in": "query",
+          "in": "body",
           "type": "KuboardGroup",
           "required": true
         }
@@ -612,6 +624,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/group/{uid}/review-access-rule",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group/:uid/review-access-rule",
       "operationId": "reviewGroupAccessRule",
       "controller": "GroupController",
       "tag": "Group",
@@ -630,6 +643,7 @@
     {
       "method": "DELETE",
       "path": "/api/auth.kuboard.cn/v4/group",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group",
       "operationId": "deleteGroupByUid",
       "controller": "GroupController",
       "tag": "Group",
@@ -648,6 +662,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/group-role",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group-role",
       "operationId": "createGroupRole",
       "controller": "GroupRoleController",
       "tag": "GroupRole",
@@ -657,7 +672,7 @@
       "params": [
         {
           "name": "groupRole",
-          "in": "query",
+          "in": "body",
           "type": "List<KuboardGroupRoleCreate>",
           "required": true
         }
@@ -666,6 +681,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/group-role",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group-role",
       "operationId": "listGroupRole",
       "controller": "GroupRoleController",
       "tag": "GroupRole",
@@ -720,6 +736,7 @@
     {
       "method": "DELETE",
       "path": "/api/auth.kuboard.cn/v4/group-role",
+      "registeredPath": "/api/auth.kuboard.cn/v4/group-role",
       "operationId": "deleteGroupRoleByUid",
       "controller": "GroupRoleController",
       "tag": "GroupRole",
@@ -738,6 +755,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/role",
+      "registeredPath": "/api/auth.kuboard.cn/v4/role",
       "operationId": "createRole",
       "controller": "RoleController",
       "tag": "Role",
@@ -747,7 +765,7 @@
       "params": [
         {
           "name": "group",
-          "in": "query",
+          "in": "body",
           "type": "KuboardRole",
           "required": true
         }
@@ -756,6 +774,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/role",
+      "registeredPath": "/api/auth.kuboard.cn/v4/role",
       "operationId": "listRole",
       "controller": "RoleController",
       "tag": "Role",
@@ -828,6 +847,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+      "registeredPath": "/api/auth.kuboard.cn/v4/role/:uid",
       "operationId": "getRoleByUid",
       "controller": "RoleController",
       "tag": "Role",
@@ -846,6 +866,7 @@
     {
       "method": "DELETE",
       "path": "/api/auth.kuboard.cn/v4/role",
+      "registeredPath": "/api/auth.kuboard.cn/v4/role",
       "operationId": "deleteRoleByUid",
       "controller": "RoleController",
       "tag": "Role",
@@ -864,6 +885,7 @@
     {
       "method": "PUT",
       "path": "/api/auth.kuboard.cn/v4/role/{uid}",
+      "registeredPath": "/api/auth.kuboard.cn/v4/role/:uid",
       "operationId": "updateRole",
       "controller": "RoleController",
       "tag": "Role",
@@ -879,7 +901,7 @@
         },
         {
           "name": "role",
-          "in": "query",
+          "in": "body",
           "type": "KuboardRole",
           "required": true
         }
@@ -888,6 +910,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-mfa",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users/:uid/reset-mfa",
       "operationId": "resetMfa",
       "controller": "UserController",
       "tag": "User",
@@ -903,7 +926,7 @@
         },
         {
           "name": "body",
-          "in": "query",
+          "in": "body",
           "type": "AdminResetMfaRequest",
           "required": true
         }
@@ -912,6 +935,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/users",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users",
       "operationId": "createUser",
       "controller": "UserController",
       "tag": "User",
@@ -921,7 +945,7 @@
       "params": [
         {
           "name": "user",
-          "in": "query",
+          "in": "body",
           "type": "KuboardUser",
           "required": true
         }
@@ -930,6 +954,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/users/prebind-oidc",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users/prebind-oidc",
       "operationId": "prebindOidcUser",
       "controller": "UserController",
       "tag": "User",
@@ -939,7 +964,7 @@
       "params": [
         {
           "name": "req",
-          "in": "query",
+          "in": "body",
           "type": "KuboardOidcPrebindRequest",
           "required": true
         }
@@ -948,6 +973,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/users",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users",
       "operationId": "listUser",
       "controller": "UserController",
       "tag": "User",
@@ -1032,6 +1058,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users/:uid",
       "operationId": "getUserByUid",
       "controller": "UserController",
       "tag": "User",
@@ -1056,6 +1083,7 @@
     {
       "method": "PUT",
       "path": "/api/auth.kuboard.cn/v4/users/{uid}",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users/:uid",
       "operationId": "updateUser",
       "controller": "UserController",
       "tag": "User",
@@ -1071,7 +1099,7 @@
         },
         {
           "name": "user",
-          "in": "query",
+          "in": "body",
           "type": "KuboardUser",
           "required": true
         }
@@ -1080,6 +1108,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/users/{uid}/unlock",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users/:uid/unlock",
       "operationId": "unlock",
       "controller": "UserController",
       "tag": "User",
@@ -1098,6 +1127,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/users/{uid}/reset-password",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users/:uid/reset-password",
       "operationId": "resetUserPassword",
       "controller": "UserController",
       "tag": "User",
@@ -1116,6 +1146,7 @@
     {
       "method": "DELETE",
       "path": "/api/auth.kuboard.cn/v4/users",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users",
       "operationId": "deleteUserByUid",
       "controller": "UserController",
       "tag": "User",
@@ -1134,6 +1165,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/users/{uid}/review-access-rule",
+      "registeredPath": "/api/auth.kuboard.cn/v4/users/:uid/review-access-rule",
       "operationId": "reviewUserAccessRule",
       "controller": "UserController",
       "tag": "User",
@@ -1158,6 +1190,7 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/user-group",
+      "registeredPath": "/api/auth.kuboard.cn/v4/user-group",
       "operationId": "createUserGroup",
       "controller": "UserGroupController",
       "tag": "UserGroup",
@@ -1167,7 +1200,7 @@
       "params": [
         {
           "name": "userGroups",
-          "in": "query",
+          "in": "body",
           "type": "List<KuboardUserGroupCreate>",
           "required": true
         }
@@ -1176,6 +1209,7 @@
     {
       "method": "GET",
       "path": "/api/auth.kuboard.cn/v4/user-group",
+      "registeredPath": "/api/auth.kuboard.cn/v4/user-group",
       "operationId": "listUserGroup",
       "controller": "UserGroupController",
       "tag": "UserGroup",
@@ -1254,6 +1288,7 @@
     {
       "method": "PUT",
       "path": "/api/auth.kuboard.cn/v4/user-group/{uid}",
+      "registeredPath": "/api/auth.kuboard.cn/v4/user-group/:uid",
       "operationId": "updateUserGroup",
       "controller": "UserGroupController",
       "tag": "UserGroup",
@@ -1269,7 +1304,7 @@
         },
         {
           "name": "userGroup",
-          "in": "query",
+          "in": "body",
           "type": "KuboardUserGroup",
           "required": true
         }
@@ -1278,6 +1313,7 @@
     {
       "method": "DELETE",
       "path": "/api/auth.kuboard.cn/v4/user-group",
+      "registeredPath": "/api/auth.kuboard.cn/v4/user-group",
       "operationId": "deleteUserGroupByUid",
       "controller": "UserGroupController",
       "tag": "UserGroup",
@@ -1296,6 +1332,7 @@
     {
       "method": "POST",
       "path": "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout",
+      "registeredPath": "/api/anonymous.kuboard.cn/v4/oidc/backchannel-logout",
       "operationId": "backchannelLogout",
       "controller": "OidcBackchannelLogoutController",
       "tag": "OIDC Back-Channel Logout",
@@ -1304,7 +1341,7 @@
       "returnType": "KuboardResponse<OidcBackchannelLogoutService.BackchannelLogoutResult>",
       "params": [
         {
-          "name": "logoutToken",
+          "name": "logout_token",
           "in": "query",
           "type": "String",
           "required": false
@@ -1314,6 +1351,7 @@
     {
       "method": "GET",
       "path": "/api/anonymous.kuboard.cn/v4/oidc/login-start",
+      "registeredPath": "/api/anonymous.kuboard.cn/v4/oidc/login-start",
       "operationId": "loginStart",
       "controller": "OidcLoginController",
       "tag": "OIDC",
@@ -1322,7 +1360,7 @@
       "returnType": "void",
       "params": [
         {
-          "name": "originParam",
+          "name": "origin",
           "in": "query",
           "type": "String",
           "required": false
@@ -1332,24 +1370,13 @@
           "in": "query",
           "type": "boolean",
           "required": false
-        },
-        {
-          "name": "request",
-          "in": "query",
-          "type": "HttpServletRequest",
-          "required": true
-        },
-        {
-          "name": "response",
-          "in": "query",
-          "type": "HttpServletResponse",
-          "required": true
         }
       ]
     },
     {
       "method": "GET",
       "path": "/api/anonymous.kuboard.cn/v4/oidc/callback",
+      "registeredPath": "/api/anonymous.kuboard.cn/v4/oidc/callback",
       "operationId": "callback",
       "controller": "OidcLoginController",
       "tag": "OIDC",
@@ -1374,24 +1401,13 @@
           "in": "query",
           "type": "String",
           "required": false
-        },
-        {
-          "name": "request",
-          "in": "query",
-          "type": "HttpServletRequest",
-          "required": true
-        },
-        {
-          "name": "response",
-          "in": "query",
-          "type": "HttpServletResponse",
-          "required": true
         }
       ]
     },
     {
       "method": "POST",
       "path": "/api/anonymous.kuboard.cn/v4/oidc/finish",
+      "registeredPath": "/api/anonymous.kuboard.cn/v4/oidc/finish",
       "operationId": "finish",
       "controller": "OidcLoginController",
       "tag": "OIDC",
@@ -1410,18 +1426,13 @@
           "in": "query",
           "type": "String",
           "required": true
-        },
-        {
-          "name": "request",
-          "in": "query",
-          "type": "HttpServletRequest",
-          "required": true
         }
       ]
     },
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/oidc/silent-refresh",
+      "registeredPath": "/api/auth.kuboard.cn/v4/oidc/silent-refresh",
       "operationId": "silentRefresh",
       "controller": "OidcSilentRefreshController",
       "tag": "OIDC Silent Refresh",
@@ -1433,24 +1444,19 @@
     {
       "method": "POST",
       "path": "/api/auth.kuboard.cn/v4/oidc/logout",
+      "registeredPath": "/api/auth.kuboard.cn/v4/oidc/logout",
       "operationId": "logout",
       "controller": "OidcSilentRefreshController",
       "tag": "OIDC Silent Refresh",
       "summary": "",
       "description": "OIDC 登出：删除当前用户 OIDC 会话，返回 IdP end_session_endpoint 跳转 URL。需 JWT 鉴权，H4 加固后已不允许匿名调用。",
       "returnType": "KuboardResponse<OidcLoginController.OidcLogoutResult>",
-      "params": [
-        {
-          "name": "request",
-          "in": "query",
-          "type": "HttpServletRequest",
-          "required": true
-        }
-      ]
+      "params": []
     },
     {
       "method": "GET",
       "path": "/api/config.kuboard.cn/v4/backup",
+      "registeredPath": "/api/config.kuboard.cn/v4/backup",
       "operationId": "exportSnapshot",
       "controller": "BackupController",
       "tag": "Backup",
@@ -1487,6 +1493,7 @@
     {
       "method": "POST",
       "path": "/api/config.kuboard.cn/v4/backup",
+      "registeredPath": "/api/config.kuboard.cn/v4/backup",
       "operationId": "importSnapshot",
       "controller": "BackupController",
       "tag": "Backup",
@@ -1496,7 +1503,7 @@
       "params": [
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "KuboardConfigImportRequest",
           "required": true
         }
@@ -1505,6 +1512,7 @@
     {
       "method": "POST",
       "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster",
       "operationId": "importCluster",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1514,7 +1522,7 @@
       "params": [
         {
           "name": "cluster",
-          "in": "query",
+          "in": "body",
           "type": "KuboardCluster",
           "required": true
         }
@@ -1523,6 +1531,7 @@
     {
       "method": "PUT",
       "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster/:uid",
       "operationId": "updateCluster",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1538,7 +1547,7 @@
         },
         {
           "name": "cluster",
-          "in": "query",
+          "in": "body",
           "type": "KuboardCluster",
           "required": true
         }
@@ -1547,6 +1556,7 @@
     {
       "method": "PUT",
       "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/config",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster/:uid/config",
       "operationId": "updateClusterConfig",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1562,7 +1572,7 @@
         },
         {
           "name": "config",
-          "in": "query",
+          "in": "body",
           "type": "KuboardClusterConfigUpdate",
           "required": true
         }
@@ -1571,6 +1581,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster",
       "operationId": "listClusters",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1649,6 +1660,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster/:uid",
       "operationId": "getClusterByUid",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1667,6 +1679,7 @@
     {
       "method": "DELETE",
       "path": "/api/cluster.kuboard.cn/v4/cluster",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster",
       "operationId": "deleteClusterById",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1685,6 +1698,7 @@
     {
       "method": "POST",
       "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/ping-apiserver",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster/:uid/ping-apiserver",
       "operationId": "pingApiServer",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1700,7 +1714,7 @@
         },
         {
           "name": "cluster",
-          "in": "query",
+          "in": "body",
           "type": "KuboardCluster",
           "required": true
         }
@@ -1709,6 +1723,7 @@
     {
       "method": "POST",
       "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster/:uid/restart-full-sync",
       "operationId": "restartFullSync",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1739,6 +1754,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/sync-task-logs",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster/:uid/sync-task-logs",
       "operationId": "listSyncTaskLogs",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1775,6 +1791,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster/:uid/certificates",
       "operationId": "getClusterCertificates",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1793,6 +1810,7 @@
     {
       "method": "POST",
       "path": "/api/cluster.kuboard.cn/v4/cluster/{uid}/certificates/refresh",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster/:uid/certificates/refresh",
       "operationId": "refreshClusterCertificates",
       "controller": "ClusterController",
       "tag": "Cluster",
@@ -1811,6 +1829,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/k8s-capability",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/k8s-capability",
       "operationId": "getCapabilities",
       "controller": "K8sCapabilityController",
       "tag": "K8sCapability",
@@ -1835,6 +1854,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache",
       "operationId": "listK8sObjectInCache",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2003,6 +2023,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/label-keys",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/label-keys",
       "operationId": "labelKeys",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2051,6 +2072,7 @@
     {
       "method": "DELETE",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-cache",
       "operationId": "deleteClusterCacheItems",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2069,6 +2091,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/cluster-namespace-tree",
       "operationId": "getClusterNamespaceTree",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2099,6 +2122,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/check-resource-available",
       "operationId": "checkResourceAvailable",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2129,6 +2153,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns",
       "operationId": "crdPrinterColumns",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2165,6 +2190,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/kind-to-resource-name",
       "operationId": "mapKindToResourceName",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2195,6 +2221,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/resource-name-to-kind",
       "operationId": "mapResourceNameToKind",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2225,6 +2252,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/direct",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/direct",
       "operationId": "listK8sObjectDirectly",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2297,6 +2325,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/select-namespace",
       "operationId": "selectNamespace",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2333,6 +2362,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/select-cluster",
       "operationId": "selectCluster",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2381,6 +2411,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-status",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-status",
       "operationId": "cacheStatus",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2405,6 +2436,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-resources",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-resources",
       "operationId": "listCachedResources",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2416,6 +2448,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/searchable-types",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/searchable-types",
       "operationId": "searchableTypes",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2434,6 +2467,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/search",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/search",
       "operationId": "search",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2488,6 +2522,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/cache-data-count",
       "operationId": "cacheDataCount",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2512,6 +2547,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/pod-count-on-nodes",
       "operationId": "podCountOnNodes",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2536,6 +2572,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/request-on-nodes",
       "operationId": "requestOnNodes",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2560,6 +2597,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/node-summary",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/node-summary",
       "operationId": "nodeSummary",
       "controller": "ClusterCacheController",
       "tag": "ClusterCache",
@@ -2584,6 +2622,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/nodes",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/nodes",
       "operationId": "nodes",
       "controller": "MetricsServerController",
       "tag": "ClusterCache",
@@ -2602,6 +2641,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/pods",
       "operationId": "pods",
       "controller": "MetricsServerController",
       "tag": "ClusterCache",
@@ -2632,6 +2672,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/dashboard",
       "operationId": "dashboard",
       "controller": "MetricsServerController",
       "tag": "ClusterCache",
@@ -2674,6 +2715,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/location",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/location",
       "operationId": "location",
       "controller": "PrometheusController",
       "tag": "ClusterCache",
@@ -2692,6 +2734,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/prometheus/query-range",
       "operationId": "queryRange",
       "controller": "PrometheusController",
       "tag": "ClusterCache",
@@ -2734,6 +2777,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/list-ingress-controllers",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/list-ingress-controllers",
       "operationId": "listIngressControllers",
       "controller": "IngressControllerRegistryController",
       "tag": "ClusterCache",
@@ -2745,6 +2789,7 @@
     {
       "method": "POST",
       "path": "/api/cluster.kuboard.cn/v4/cluster-cache/export",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/cluster-cache/export",
       "operationId": "export",
       "controller": "ClusterCacheExportController",
       "tag": "ClusterCacheExport",
@@ -2754,7 +2799,7 @@
       "params": [
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "KuboardExportRequest",
           "required": true
         }
@@ -2763,6 +2808,7 @@
     {
       "method": "GET",
       "path": "/{path:[^\\\\.]*}",
+      "registeredPath": "/*path",
       "operationId": "redirect",
       "controller": "SpaController",
       "tag": "",
@@ -2774,6 +2820,7 @@
     {
       "method": "GET",
       "path": "/audit/event",
+      "registeredPath": "/audit/event",
       "operationId": "redirectAuditEvent",
       "controller": "SpaController",
       "tag": "",
@@ -2785,6 +2832,7 @@
     {
       "method": "GET",
       "path": "/helm/**",
+      "registeredPath": "/helm/*path",
       "operationId": "redirectHelm",
       "controller": "SpaController",
       "tag": "",
@@ -2796,6 +2844,7 @@
     {
       "method": "GET",
       "path": "/api/health.kuboard.cn/v4/diagnostics",
+      "registeredPath": "/api/health.kuboard.cn/v4/diagnostics",
       "operationId": "getDiagnostics",
       "controller": "DiagnosticsController",
       "tag": "Diagnostics",
@@ -2807,6 +2856,7 @@
     {
       "method": "POST",
       "path": "/api/health.kuboard.cn/v4/diagnostics/actions",
+      "registeredPath": "/api/health.kuboard.cn/v4/diagnostics/actions",
       "operationId": "executeAction",
       "controller": "DiagnosticsController",
       "tag": "Diagnostics",
@@ -2816,7 +2866,7 @@
       "params": [
         {
           "name": "body",
-          "in": "query",
+          "in": "body",
           "type": "Map<String, Object>",
           "required": true
         }
@@ -2825,6 +2875,7 @@
     {
       "method": "POST",
       "path": "/api/health.kuboard.cn/v4/diagnostics/proxy-probe",
+      "registeredPath": "/api/health.kuboard.cn/v4/diagnostics/proxy-probe",
       "operationId": "reportProxyProbe",
       "controller": "DiagnosticsController",
       "tag": "Diagnostics",
@@ -2834,7 +2885,7 @@
       "params": [
         {
           "name": "probe",
-          "in": "query",
+          "in": "body",
           "type": "KuboardDiagnosticsProxyProbe",
           "required": true
         }
@@ -2843,6 +2894,7 @@
     {
       "method": "POST",
       "path": "/api/health.kuboard.cn/v4/diagnostics/request-size-probe",
+      "registeredPath": "/api/health.kuboard.cn/v4/diagnostics/request-size-probe",
       "operationId": "reportRequestSizeProbe",
       "controller": "DiagnosticsController",
       "tag": "Diagnostics",
@@ -2852,7 +2904,7 @@
       "params": [
         {
           "name": "probe",
-          "in": "query",
+          "in": "body",
           "type": "KuboardDiagnosticsRequestSizeProbe",
           "required": true
         }
@@ -2861,6 +2913,7 @@
     {
       "method": "GET",
       "path": "/k8s-ws/reachability",
+      "registeredPath": "/k8s-ws/reachability",
       "operationId": "probeReachability",
       "controller": "ProxyProbeController",
       "tag": "Diagnostics",
@@ -2872,6 +2925,7 @@
     {
       "method": "GET",
       "path": "/k8s-ws/request-size",
+      "registeredPath": "/k8s-ws/request-size",
       "operationId": "probeRequestSize",
       "controller": "ProxyProbeController",
       "tag": "Diagnostics",
@@ -2883,6 +2937,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases",
       "operationId": "listReleases",
       "controller": "HelmController",
       "tag": "Helm",
@@ -2897,8 +2952,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         }
@@ -2907,6 +2962,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name",
       "operationId": "getRelease",
       "controller": "HelmController",
       "tag": "Helm",
@@ -2921,8 +2977,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -2937,6 +2993,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/resources",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/resources",
       "operationId": "getReleaseResources",
       "controller": "HelmController",
       "tag": "Helm",
@@ -2951,8 +3008,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -2967,6 +3024,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/managed-resources",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/managed-resources",
       "operationId": "getManagedResources",
       "controller": "HelmController",
       "tag": "Helm",
@@ -2981,8 +3039,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -2997,6 +3055,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions",
       "operationId": "listRevisions",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3011,8 +3070,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3027,6 +3086,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/values",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/values",
       "operationId": "getValues",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3041,8 +3101,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3063,6 +3123,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/manifest",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/manifest",
       "operationId": "getManifest",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3077,8 +3138,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3099,6 +3160,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/revisions/{revision}/notes",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/revisions/:revision/notes",
       "operationId": "getNotes",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3113,8 +3175,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3135,6 +3197,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/events",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/events",
       "operationId": "streamEvents",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3149,8 +3212,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3171,6 +3234,7 @@
     {
       "method": "POST",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases",
       "operationId": "install",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3185,14 +3249,14 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "HelmInstallRequest",
           "required": true
         }
@@ -3201,6 +3265,7 @@
     {
       "method": "POST",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/chart-upload",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/chart-upload",
       "operationId": "uploadChart",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3215,8 +3280,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3231,6 +3296,7 @@
     {
       "method": "PUT",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name",
       "operationId": "upgrade",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3245,8 +3311,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3258,7 +3324,7 @@
         },
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "HelmInstallRequest",
           "required": true
         }
@@ -3267,6 +3333,7 @@
     {
       "method": "POST",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/rollback",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/rollback",
       "operationId": "rollback",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3281,8 +3348,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3294,7 +3361,7 @@
         },
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "HelmRollbackRequest",
           "required": true
         }
@@ -3303,6 +3370,7 @@
     {
       "method": "DELETE",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name",
       "operationId": "uninstall",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3317,8 +3385,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3333,6 +3401,7 @@
     {
       "method": "POST",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/releases/{name}/sessions/{sessionId}/cancel",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/releases/:name/sessions/:sessionId/cancel",
       "operationId": "cancel",
       "controller": "HelmController",
       "tag": "Helm",
@@ -3347,8 +3416,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3369,6 +3438,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/chart-repos",
+      "registeredPath": "/api/helm.kuboard.cn/v4/chart-repos",
       "operationId": "listRepos",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3377,8 +3447,8 @@
       "returnType": "ResponseEntity<KuboardResponse<List<HelmChartRepo>>>",
       "params": [
         {
-          "name": "userRole",
-          "in": "query",
+          "name": "X-User-Role",
+          "in": "header",
           "type": "String",
           "required": false
         }
@@ -3387,6 +3457,7 @@
     {
       "method": "POST",
       "path": "/api/helm.kuboard.cn/v4/chart-repos",
+      "registeredPath": "/api/helm.kuboard.cn/v4/chart-repos",
       "operationId": "createRepo",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3396,7 +3467,7 @@
       "params": [
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "HelmCreateRepoRequest",
           "required": true
         }
@@ -3405,6 +3476,7 @@
     {
       "method": "PUT",
       "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+      "registeredPath": "/api/helm.kuboard.cn/v4/chart-repos/:id",
       "operationId": "updateRepo",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3420,7 +3492,7 @@
         },
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "HelmUpdateRepoRequest",
           "required": true
         }
@@ -3429,6 +3501,7 @@
     {
       "method": "DELETE",
       "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}",
+      "registeredPath": "/api/helm.kuboard.cn/v4/chart-repos/:id",
       "operationId": "deleteRepo",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3447,6 +3520,7 @@
     {
       "method": "PUT",
       "path": "/api/helm.kuboard.cn/v4/chart-repos/{id}/refresh",
+      "registeredPath": "/api/helm.kuboard.cn/v4/chart-repos/:id/refresh",
       "operationId": "refreshRepo",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3465,6 +3539,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/charts",
+      "registeredPath": "/api/helm.kuboard.cn/v4/charts",
       "operationId": "listCharts",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3489,6 +3564,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/versions",
+      "registeredPath": "/api/helm.kuboard.cn/v4/charts/:repo/:name/versions",
       "operationId": "listVersions",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3513,6 +3589,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/readme",
+      "registeredPath": "/api/helm.kuboard.cn/v4/charts/:repo/:name/readme",
       "operationId": "readMe",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3543,6 +3620,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/values",
+      "registeredPath": "/api/helm.kuboard.cn/v4/charts/:repo/:name/values",
       "operationId": "values",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3573,6 +3651,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/{clusterId}/namespaces/{ns}/charts/{repo}/{name}/values-schema",
+      "registeredPath": "/api/helm.kuboard.cn/v4/:clusterId/namespaces/:ns/charts/:repo/:name/values-schema",
       "operationId": "getValuesSchema",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3587,8 +3666,8 @@
           "required": true
         },
         {
-          "name": "namespace",
-          "in": "query",
+          "name": "ns",
+          "in": "path",
           "type": "String",
           "required": true
         },
@@ -3615,6 +3694,7 @@
     {
       "method": "GET",
       "path": "/api/helm.kuboard.cn/v4/charts/{repo}/{name}/chart-info",
+      "registeredPath": "/api/helm.kuboard.cn/v4/charts/:repo/:name/chart-info",
       "operationId": "chartInfo",
       "controller": "HelmMarketController",
       "tag": "HelmMarket",
@@ -3645,6 +3725,7 @@
     {
       "method": "GET",
       "path": "/k8s-api/{clusterId}/**",
+      "registeredPath": "/k8s-api/:clusterId/*path",
       "operationId": "get",
       "controller": "KubeApiController",
       "tag": "ClusterKubernetesApiProxy",
@@ -3663,6 +3744,7 @@
     {
       "method": "DELETE",
       "path": "/k8s-api/{clusterId}/**",
+      "registeredPath": "/k8s-api/:clusterId/*path",
       "operationId": "delete",
       "controller": "KubeApiController",
       "tag": "ClusterKubernetesApiProxy",
@@ -3681,6 +3763,7 @@
     {
       "method": "POST",
       "path": "/k8s-api/{clusterId}/**",
+      "registeredPath": "/k8s-api/:clusterId/*path",
       "operationId": "post",
       "controller": "KubeApiController",
       "tag": "ClusterKubernetesApiProxy",
@@ -3696,13 +3779,13 @@
         },
         {
           "name": "body",
-          "in": "query",
+          "in": "body",
           "type": "byte[]",
           "required": true
         },
         {
-          "name": "contentType",
-          "in": "query",
+          "name": "Content-Type",
+          "in": "header",
           "type": "String",
           "required": true
         }
@@ -3711,6 +3794,7 @@
     {
       "method": "PUT",
       "path": "/k8s-api/{clusterId}/**",
+      "registeredPath": "/k8s-api/:clusterId/*path",
       "operationId": "put",
       "controller": "KubeApiController",
       "tag": "ClusterKubernetesApiProxy",
@@ -3726,13 +3810,13 @@
         },
         {
           "name": "body",
-          "in": "query",
+          "in": "body",
           "type": "byte[]",
           "required": true
         },
         {
-          "name": "contentType",
-          "in": "query",
+          "name": "Content-Type",
+          "in": "header",
           "type": "String",
           "required": true
         }
@@ -3741,6 +3825,7 @@
     {
       "method": "PATCH",
       "path": "/k8s-api/{clusterId}/**",
+      "registeredPath": "/k8s-api/:clusterId/*path",
       "operationId": "patch",
       "controller": "KubeApiController",
       "tag": "ClusterKubernetesApiProxy",
@@ -3756,13 +3841,13 @@
         },
         {
           "name": "body",
-          "in": "query",
+          "in": "body",
           "type": "byte[]",
           "required": true
         },
         {
-          "name": "contentType",
-          "in": "query",
+          "name": "Content-Type",
+          "in": "header",
           "type": "String",
           "required": true
         }
@@ -3771,6 +3856,7 @@
     {
       "method": "GET",
       "path": "/api/k8s.kuboard.cn/v4/list-nodes",
+      "registeredPath": "/api/k8s.kuboard.cn/v4/list-nodes",
       "operationId": "listNodes",
       "controller": "NodeInfoController",
       "tag": "ListK8sNodes",
@@ -3813,6 +3899,7 @@
     {
       "method": "POST",
       "path": "/api/cd.kuboard.cn/v4/update-image-tag",
+      "registeredPath": "/api/cd.kuboard.cn/v4/update-image-tag",
       "operationId": "updateImageTag",
       "controller": "CdController",
       "tag": "CdApi",
@@ -3822,7 +3909,7 @@
       "params": [
         {
           "name": "req",
-          "in": "query",
+          "in": "body",
           "type": "UpdateImageTagRequest",
           "required": true
         },
@@ -3837,6 +3924,7 @@
     {
       "method": "POST",
       "path": "/api/cd.kuboard.cn/v4/restart-workload",
+      "registeredPath": "/api/cd.kuboard.cn/v4/restart-workload",
       "operationId": "restartWorkload",
       "controller": "CdController",
       "tag": "CdApi",
@@ -3846,7 +3934,7 @@
       "params": [
         {
           "name": "req",
-          "in": "query",
+          "in": "body",
           "type": "RestartWorkloadRequest",
           "required": true
         },
@@ -3861,6 +3949,7 @@
     {
       "method": "GET",
       "path": "/k8s-download/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "registeredPath": "/k8s-download/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files",
       "operationId": "download",
       "controller": "K8sFileDownloadController",
       "tag": "容器文件下载",
@@ -3897,18 +3986,13 @@
           "in": "query",
           "type": "String",
           "required": true
-        },
-        {
-          "name": "request",
-          "in": "query",
-          "type": "HttpServletRequest",
-          "required": true
         }
       ]
     },
     {
       "method": "HEAD",
       "path": "/k8s-download/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "registeredPath": "/k8s-download/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files",
       "operationId": "probe",
       "controller": "K8sFileDownloadController",
       "tag": "容器文件下载",
@@ -3939,6 +4023,7 @@
     {
       "method": "GET",
       "path": "/k8s-proxy/{clusterId}/api/v1/namespaces/{namespace}/{resource}/{name}/proxy-discover/{port}",
+      "registeredPath": "/k8s-proxy/:clusterId/api/v1/namespaces/:namespace/:resource/:name/proxy-discover/:port",
       "operationId": "proxyDiscover",
       "controller": "KuboardProxyController",
       "tag": "ClusterKuboardProxy",
@@ -3981,6 +4066,7 @@
     {
       "method": "GET",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "registeredPath": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
       "operationId": "get",
       "controller": "KuboardProxyController",
       "tag": "ClusterKuboardProxy",
@@ -4026,19 +4112,13 @@
         },
         {
           "name": "path",
-          "in": "query",
+          "in": "path",
           "type": "String",
           "required": true
         },
         {
-          "name": "method",
-          "in": "query",
-          "type": "HttpMethod",
-          "required": true
-        },
-        {
           "name": "requestBody",
-          "in": "query",
+          "in": "body",
           "type": "byte[]",
           "required": true
         }
@@ -4047,6 +4127,7 @@
     {
       "method": "POST",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "registeredPath": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
       "operationId": "post",
       "controller": "KuboardProxyController",
       "tag": "ClusterKuboardProxy",
@@ -4092,19 +4173,13 @@
         },
         {
           "name": "path",
-          "in": "query",
+          "in": "path",
           "type": "String",
           "required": true
         },
         {
-          "name": "method",
-          "in": "query",
-          "type": "HttpMethod",
-          "required": true
-        },
-        {
           "name": "requestBody",
-          "in": "query",
+          "in": "body",
           "type": "byte[]",
           "required": true
         }
@@ -4113,6 +4188,7 @@
     {
       "method": "PATCH",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "registeredPath": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
       "operationId": "patch",
       "controller": "KuboardProxyController",
       "tag": "ClusterKuboardProxy",
@@ -4158,19 +4234,13 @@
         },
         {
           "name": "path",
-          "in": "query",
+          "in": "path",
           "type": "String",
           "required": true
         },
         {
-          "name": "method",
-          "in": "query",
-          "type": "HttpMethod",
-          "required": true
-        },
-        {
           "name": "requestBody",
-          "in": "query",
+          "in": "body",
           "type": "byte[]",
           "required": true
         }
@@ -4179,6 +4249,7 @@
     {
       "method": "DELETE",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "registeredPath": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
       "operationId": "delete",
       "controller": "KuboardProxyController",
       "tag": "ClusterKuboardProxy",
@@ -4224,19 +4295,13 @@
         },
         {
           "name": "path",
-          "in": "query",
+          "in": "path",
           "type": "String",
           "required": true
         },
         {
-          "name": "method",
-          "in": "query",
-          "type": "HttpMethod",
-          "required": true
-        },
-        {
           "name": "requestBody",
-          "in": "query",
+          "in": "body",
           "type": "byte[]",
           "required": true
         }
@@ -4245,6 +4310,7 @@
     {
       "method": "PUT",
       "path": "/k8s-proxy/{clusterIdOrName}/api/v1/namespaces/{namespace}/{resource}/{protocol}:{name}:{port}/proxy/{*path}",
+      "registeredPath": "/k8s-proxy/:clusterIdOrName/api/v1/namespaces/:namespace/:resource/:protocol_name_port/proxy/*path",
       "operationId": "put",
       "controller": "KuboardProxyController",
       "tag": "ClusterKuboardProxy",
@@ -4290,19 +4356,13 @@
         },
         {
           "name": "path",
-          "in": "query",
+          "in": "path",
           "type": "String",
           "required": true
         },
         {
-          "name": "method",
-          "in": "query",
-          "type": "HttpMethod",
-          "required": true
-        },
-        {
           "name": "requestBody",
-          "in": "query",
+          "in": "body",
           "type": "byte[]",
           "required": true
         }
@@ -4311,6 +4371,7 @@
     {
       "method": "POST",
       "path": "/api/cluster.kuboard.cn/v4/node-shell/start",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/node-shell/start",
       "operationId": "start",
       "controller": "NodeShellController",
       "tag": "NodeShell",
@@ -4320,7 +4381,7 @@
       "params": [
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "StartNodeShellRequest",
           "required": true
         }
@@ -4329,6 +4390,7 @@
     {
       "method": "DELETE",
       "path": "/api/cluster.kuboard.cn/v4/node-shell/{podName}",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/node-shell/:podName",
       "operationId": "cleanup",
       "controller": "NodeShellController",
       "tag": "NodeShell",
@@ -4359,6 +4421,7 @@
     {
       "method": "GET",
       "path": "/api/cluster.kuboard.cn/v4/node-shell",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/node-shell",
       "operationId": "listActive",
       "controller": "NodeShellController",
       "tag": "NodeShell",
@@ -4383,6 +4446,7 @@
     {
       "method": "POST",
       "path": "/api/cluster.kuboard.cn/v4/pods/ephemeral-containers",
+      "registeredPath": "/api/cluster.kuboard.cn/v4/pods/ephemeral-containers",
       "operationId": "injectDebugContainer",
       "controller": "PodDebugContainerController",
       "tag": "PodDebugContainer",
@@ -4392,7 +4456,7 @@
       "params": [
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "DebugContainerRequest",
           "required": true
         }
@@ -4401,6 +4465,7 @@
     {
       "method": "POST",
       "path": "/k8s-upload/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "registeredPath": "/k8s-upload/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files",
       "operationId": "upload",
       "controller": "K8sFileUploadController",
       "tag": "容器文件上传",
@@ -4449,18 +4514,13 @@
           "in": "query",
           "type": "String",
           "required": false
-        },
-        {
-          "name": "request",
-          "in": "query",
-          "type": "HttpServletRequest",
-          "required": true
         }
       ]
     },
     {
       "method": "HEAD",
       "path": "/k8s-upload/{clusterId}/api/v1/namespaces/{namespace}/pods/{pod}/files",
+      "registeredPath": "/k8s-upload/:clusterId/api/v1/namespaces/:namespace/pods/:pod/files",
       "operationId": "probe",
       "controller": "K8sFileUploadController",
       "tag": "容器文件上传",
@@ -4491,42 +4551,31 @@
     {
       "method": "GET",
       "path": "/k8s/**",
+      "registeredPath": "/k8s/*path",
       "operationId": "forwardK8sVue",
       "controller": "VueController",
       "tag": "",
       "summary": "",
       "description": "",
       "returnType": "ModelAndView",
-      "params": [
-        {
-          "name": "model",
-          "in": "query",
-          "type": "ModelMap",
-          "required": true
-        }
-      ]
+      "params": []
     },
     {
       "method": "GET",
       "path": "/auth/**",
+      "registeredPath": "/auth/*path",
       "operationId": "forwardAuthVue",
       "controller": "VueController",
       "tag": "",
       "summary": "",
       "description": "",
       "returnType": "ModelAndView",
-      "params": [
-        {
-          "name": "model",
-          "in": "query",
-          "type": "ModelMap",
-          "required": true
-        }
-      ]
+      "params": []
     },
     {
       "method": "GET",
       "path": "/api/license.kuboard.cn/v4/license",
+      "registeredPath": "/api/license.kuboard.cn/v4/license",
       "operationId": "listLicenses",
       "controller": "LicenseController",
       "tag": "License",
@@ -4569,6 +4618,7 @@
     {
       "method": "GET",
       "path": "/api/license.kuboard.cn/v4/license/{uid}",
+      "registeredPath": "/api/license.kuboard.cn/v4/license/:uid",
       "operationId": "getLicenseById",
       "controller": "LicenseController",
       "tag": "License",
@@ -4587,6 +4637,7 @@
     {
       "method": "POST",
       "path": "/api/license.kuboard.cn/v4/license",
+      "registeredPath": "/api/license.kuboard.cn/v4/license",
       "operationId": "importLicense",
       "controller": "LicenseController",
       "tag": "License",
@@ -4596,7 +4647,7 @@
       "params": [
         {
           "name": "license",
-          "in": "query",
+          "in": "body",
           "type": "KuboardLicense",
           "required": true
         }
@@ -4605,6 +4656,7 @@
     {
       "method": "DELETE",
       "path": "/api/license.kuboard.cn/v4/license/{uid}",
+      "registeredPath": "/api/license.kuboard.cn/v4/license/:uid",
       "operationId": "deleteLicenseById",
       "controller": "LicenseController",
       "tag": "License",
@@ -4623,6 +4675,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login",
+      "registeredPath": "/api/login.kuboard.cn/v4/login",
       "operationId": "login",
       "controller": "LoginController",
       "tag": "Login",
@@ -4632,7 +4685,7 @@
       "params": [
         {
           "name": "loginRequest",
-          "in": "query",
+          "in": "body",
           "type": "KuboardLoginRequest",
           "required": true
         }
@@ -4641,6 +4694,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login-refresh-token",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-refresh-token",
       "operationId": "loginRefreshToken",
       "controller": "LoginController",
       "tag": "Login",
@@ -4652,54 +4706,31 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/logout",
+      "registeredPath": "/api/login.kuboard.cn/v4/logout",
       "operationId": "logout",
       "controller": "LoginController",
       "tag": "Login",
       "summary": "",
       "description": "登出接口",
       "returnType": "void",
-      "params": [
-        {
-          "name": "authentication",
-          "in": "query",
-          "type": "Authentication",
-          "required": true
-        },
-        {
-          "name": "request",
-          "in": "query",
-          "type": "HttpServletRequest",
-          "required": true
-        },
-        {
-          "name": "response",
-          "in": "query",
-          "type": "HttpServletResponse",
-          "required": true
-        }
-      ]
+      "params": []
     },
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/login-menu",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-menu",
       "operationId": "getAuthorizedMenuList",
       "controller": "LoginController",
       "tag": "Login",
       "summary": "",
       "description": "查询当前登录用户的授权菜单列表以及授权规则",
       "returnType": "KuboardResponse<KuboardMenu>",
-      "params": [
-        {
-          "name": "authentication",
-          "in": "query",
-          "type": "Authentication",
-          "required": true
-        }
-      ]
+      "params": []
     },
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/login-password-policy",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-password-policy",
       "operationId": "getPasswordPolicy",
       "controller": "LoginController",
       "tag": "Login",
@@ -4711,6 +4742,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login-update-password",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-update-password",
       "operationId": "updateUserPassword",
       "controller": "LoginController",
       "tag": "Login",
@@ -4729,6 +4761,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login-update-profile",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-update-profile",
       "operationId": "updateUserProfile",
       "controller": "LoginController",
       "tag": "Login",
@@ -4738,7 +4771,7 @@
       "params": [
         {
           "name": "user",
-          "in": "query",
+          "in": "body",
           "type": "KuboardUser",
           "required": true
         }
@@ -4747,6 +4780,7 @@
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/login-get-profile",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-get-profile",
       "operationId": "getLoginUserProfile",
       "controller": "LoginController",
       "tag": "Login",
@@ -4758,6 +4792,7 @@
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/login-list-user-group",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-list-user-group",
       "operationId": "listLoginUserUserGroup",
       "controller": "LoginController",
       "tag": "Login",
@@ -4818,6 +4853,7 @@
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/login-todo-list",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-todo-list",
       "operationId": "listTodo",
       "controller": "LoginController",
       "tag": "Login",
@@ -4829,6 +4865,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login-backup-reminder/mute",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-backup-reminder/mute",
       "operationId": "muteBackupReminder",
       "controller": "LoginController",
       "tag": "Login",
@@ -4840,6 +4877,7 @@
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/login-backup-reminder/status",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-backup-reminder/status",
       "operationId": "getBackupReminderStatus",
       "controller": "LoginController",
       "tag": "Login",
@@ -4851,6 +4889,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login-sync-degraded/mute",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-sync-degraded/mute",
       "operationId": "muteSyncDegradedTodo",
       "controller": "LoginController",
       "tag": "Login",
@@ -4862,6 +4901,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login-sync-failed/mute",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-sync-failed/mute",
       "operationId": "muteSyncFailedTodo",
       "controller": "LoginController",
       "tag": "Login",
@@ -4873,6 +4913,7 @@
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/login-sync-failed/status",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-sync-failed/status",
       "operationId": "getSyncFailedTodoStatus",
       "controller": "LoginController",
       "tag": "Login",
@@ -4884,6 +4925,7 @@
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-mfa/enroll",
       "operationId": "getEnroll",
       "controller": "LoginControllerMfa",
       "tag": "LoginMfa",
@@ -4895,6 +4937,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-mfa/enroll",
       "operationId": "postEnroll",
       "controller": "LoginControllerMfa",
       "tag": "LoginMfa",
@@ -4904,7 +4947,7 @@
       "params": [
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "LoginControllerMfa.MfaEnrollRequest",
           "required": true
         }
@@ -4913,6 +4956,7 @@
     {
       "method": "DELETE",
       "path": "/api/login.kuboard.cn/v4/login-mfa/enroll",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-mfa/enroll",
       "operationId": "deleteEnroll",
       "controller": "LoginControllerMfa",
       "tag": "LoginMfa",
@@ -4922,7 +4966,7 @@
       "params": [
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "LoginControllerMfa.MfaUnbindRequest",
           "required": true
         }
@@ -4931,6 +4975,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate",
+      "registeredPath": "/api/login.kuboard.cn/v4/login-mfa/recovery-codes/regenerate",
       "operationId": "postLoginMfaRecoveryCodesRegenerate",
       "controller": "LoginControllerMfa",
       "tag": "LoginMfa",
@@ -4940,7 +4985,7 @@
       "params": [
         {
           "name": "request",
-          "in": "query",
+          "in": "body",
           "type": "RegenerateRecoveryCodesRequest",
           "required": true
         }
@@ -4949,6 +4994,7 @@
     {
       "method": "POST",
       "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "registeredPath": "/api/login.kuboard.cn/v4/user-key-secret",
       "operationId": "createUserKeySecret",
       "controller": "UserKeySecretController",
       "tag": "LoginUserKeySecret",
@@ -4958,7 +5004,7 @@
       "params": [
         {
           "name": "userKeySecret",
-          "in": "query",
+          "in": "body",
           "type": "KuboardUserKeySecret",
           "required": true
         }
@@ -4967,6 +5013,7 @@
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "registeredPath": "/api/login.kuboard.cn/v4/user-key-secret",
       "operationId": "listUserKeySecret",
       "controller": "UserKeySecretController",
       "tag": "LoginUserKeySecret",
@@ -5021,6 +5068,7 @@
     {
       "method": "GET",
       "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+      "registeredPath": "/api/login.kuboard.cn/v4/user-key-secret/:uid",
       "operationId": "getUserKeySecretByUid",
       "controller": "UserKeySecretController",
       "tag": "LoginUserKeySecret",
@@ -5039,6 +5087,7 @@
     {
       "method": "PUT",
       "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}",
+      "registeredPath": "/api/login.kuboard.cn/v4/user-key-secret/:uid",
       "operationId": "updateUserKeySecret",
       "controller": "UserKeySecretController",
       "tag": "LoginUserKeySecret",
@@ -5054,7 +5103,7 @@
         },
         {
           "name": "userKeySecret",
-          "in": "query",
+          "in": "body",
           "type": "KuboardUserKeySecret",
           "required": true
         }
@@ -5063,6 +5112,7 @@
     {
       "method": "PUT",
       "path": "/api/login.kuboard.cn/v4/user-key-secret/{uid}/status",
+      "registeredPath": "/api/login.kuboard.cn/v4/user-key-secret/:uid/status",
       "operationId": "updateUserKeySecretStatus",
       "controller": "UserKeySecretController",
       "tag": "LoginUserKeySecret",
@@ -5078,7 +5128,7 @@
         },
         {
           "name": "status",
-          "in": "query",
+          "in": "body",
           "type": "KuboardUserKeySecretStatus",
           "required": true
         }
@@ -5087,6 +5137,7 @@
     {
       "method": "DELETE",
       "path": "/api/login.kuboard.cn/v4/user-key-secret",
+      "registeredPath": "/api/login.kuboard.cn/v4/user-key-secret",
       "operationId": "deleteUserKeySecretByUid",
       "controller": "UserKeySecretController",
       "tag": "LoginUserKeySecret",
@@ -5105,6 +5156,7 @@
     {
       "method": "GET",
       "path": "/api/mcp.kuboard.cn/v4/change-plans",
+      "registeredPath": "/api/mcp.kuboard.cn/v4/change-plans",
       "operationId": "listPlans",
       "controller": "ChangePlanController",
       "tag": "ChangePlan",
@@ -5195,6 +5247,7 @@
     {
       "method": "GET",
       "path": "/api/mcp.kuboard.cn/v4/change-plans/task-summary",
+      "registeredPath": "/api/mcp.kuboard.cn/v4/change-plans/task-summary",
       "operationId": "taskSummary",
       "controller": "ChangePlanController",
       "tag": "ChangePlan",
@@ -5213,6 +5266,7 @@
     {
       "method": "GET",
       "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+      "registeredPath": "/api/mcp.kuboard.cn/v4/change-plans/:planId",
       "operationId": "getPlan",
       "controller": "ChangePlanController",
       "tag": "ChangePlan",
@@ -5231,6 +5285,7 @@
     {
       "method": "POST",
       "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/approve",
+      "registeredPath": "/api/mcp.kuboard.cn/v4/change-plans/:planId/approve",
       "operationId": "approvePlan",
       "controller": "ChangePlanController",
       "tag": "ChangePlan",
@@ -5246,7 +5301,7 @@
         },
         {
           "name": "body",
-          "in": "query",
+          "in": "body",
           "type": "ChangePlanController.ApproveRequest",
           "required": true
         }
@@ -5255,6 +5310,7 @@
     {
       "method": "POST",
       "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/reject",
+      "registeredPath": "/api/mcp.kuboard.cn/v4/change-plans/:planId/reject",
       "operationId": "rejectPlan",
       "controller": "ChangePlanController",
       "tag": "ChangePlan",
@@ -5270,7 +5326,7 @@
         },
         {
           "name": "body",
-          "in": "query",
+          "in": "body",
           "type": "ChangePlanController.RejectRequest",
           "required": true
         }
@@ -5279,6 +5335,7 @@
     {
       "method": "DELETE",
       "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}",
+      "registeredPath": "/api/mcp.kuboard.cn/v4/change-plans/:planId",
       "operationId": "deletePlan",
       "controller": "ChangePlanController",
       "tag": "ChangePlan",
@@ -5297,6 +5354,7 @@
     {
       "method": "POST",
       "path": "/api/mcp.kuboard.cn/v4/change-plans/{planId}/rollback",
+      "registeredPath": "/api/mcp.kuboard.cn/v4/change-plans/:planId/rollback",
       "operationId": "rollbackPlan",
       "controller": "ChangePlanController",
       "tag": "ChangePlan",
@@ -5315,6 +5373,7 @@
     {
       "method": "GET",
       "path": "/mcp-subscriptions/{subscriptionId}",
+      "registeredPath": "/mcp-subscriptions/:subscriptionId",
       "operationId": "subscribeSse",
       "controller": "McpResourceSubscriptionSseController",
       "tag": "",
@@ -5339,6 +5398,7 @@
     {
       "method": "GET",
       "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disableable",
+      "registeredPath": "/api/system-config.kuboard.cn/v4/k8s-resources/disableable",
       "operationId": "getDisableable",
       "controller": "K8sResourceController",
       "tag": "K8sResource",
@@ -5350,6 +5410,7 @@
     {
       "method": "GET",
       "path": "/api/system-config.kuboard.cn/v4/k8s-resources/menu-tree",
+      "registeredPath": "/api/system-config.kuboard.cn/v4/k8s-resources/menu-tree",
       "operationId": "getMenuTree",
       "controller": "K8sResourceController",
       "tag": "K8sResource",
@@ -5361,6 +5422,7 @@
     {
       "method": "PUT",
       "path": "/api/system-config.kuboard.cn/v4/k8s-resources/disabled",
+      "registeredPath": "/api/system-config.kuboard.cn/v4/k8s-resources/disabled",
       "operationId": "updateDisabled",
       "controller": "K8sResourceController",
       "tag": "K8sResource",
@@ -5370,7 +5432,7 @@
       "params": [
         {
           "name": "body",
-          "in": "query",
+          "in": "body",
           "type": "Map<String, List<String>>",
           "required": true
         }
@@ -5379,6 +5441,7 @@
     {
       "method": "GET",
       "path": "/api/config.kuboard.cn/v4/system-config",
+      "registeredPath": "/api/config.kuboard.cn/v4/system-config",
       "operationId": "listSystemConfigs",
       "controller": "SystemConfigController",
       "tag": "SystemConfig",
@@ -5390,6 +5453,7 @@
     {
       "method": "GET",
       "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+      "registeredPath": "/api/config.kuboard.cn/v4/system-config/:uid",
       "operationId": "getSystemConfigsById",
       "controller": "SystemConfigController",
       "tag": "SystemConfig",
@@ -5408,6 +5472,7 @@
     {
       "method": "PUT",
       "path": "/api/config.kuboard.cn/v4/system-config/{uid}",
+      "registeredPath": "/api/config.kuboard.cn/v4/system-config/:uid",
       "operationId": "updateSystemConfigById",
       "controller": "SystemConfigController",
       "tag": "SystemConfig",
@@ -5423,7 +5488,7 @@
         },
         {
           "name": "config",
-          "in": "query",
+          "in": "body",
           "type": "KuboardSystemConfig",
           "required": true
         }

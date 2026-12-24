@@ -1,0 +1,5 @@
+{
+  "error": "forbidden",
+  "reason": "only the plan owner can operate on this plan",
+  "planId": "plan-fixture"
+}

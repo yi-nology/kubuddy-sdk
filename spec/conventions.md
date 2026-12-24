@@ -24,8 +24,12 @@
 - **登录端点** `POST /api/login.kuboard.cn/v4/login`（匿名）：
   - body `{"username","password","userSource","totpCode"?}`，其中 `password` 必须 **Base64(明文口令)**；
   - `userSource` 缺省 `"dao"`；成功 `data` 含 `accessToken` / `tokenId` / `mfaRecoveryCodesRemaining`
-    及可选的 `mfaBindRequired` / `mfaVerified` / `mfaRequired`；
-  - 密码错误按上游契约返回 **HTTP 500**（错误信封），不是 401；
+    及可选的 `mfaBindRequired` / `mfaVerified`（`mfaRequired` 仅历史兼容字段，服务端成功响应从不设置）；
+  - 参数缺失 / 密码非 Base64 / `userSource` 非法 / MFA 校验码无效：**HTTP 400** 错误信封；
+    MFA 校验码必填：**HTTP 400** 错误信封且 `data.mfaRequired=true`；
+  - 用户名或密码错误 / 账号锁定、过期、禁用：**HTTP 401** 错误信封（开启详细失败提示时
+    `data.accessState` 为 `locked` / `expired` / `disabled` / `passwordExpired`）；
+  - 请求体为空或非法 JSON、查询用户失败、签发令牌失败：**HTTP 500** 错误信封；
   - 调用登录时不得携带已配置的机器凭据（避免透出 AK.SK）。
 - 任意语言 SDK 必须支持「AK.SK」与「JWT」两种凭据，且二者互斥；匿名请求不得发 `Authorization`。
 
@@ -54,7 +58,8 @@
   - 拒绝 `POST /{planId}/reject` body `{"reason":"必填"}` → `{"success":true,"planId","status":"REJECTED"}`；
   - 回滚 `POST /{planId}/rollback` → `{"success":true,"planId","status","plan"}`；
   - 删除 `DELETE /{planId}` → `{"success":true,"planId","status":"DELETED"}`；
-  - 未认证 401 / 越权 403：`{"error":"unauthorized"|"forbidden","reason":"..."}`。
+  - 未认证 401 / 越权 403：`{"error":"unauthorized","reason":"..."}` /
+    `{"error":"forbidden","reason":"...","planId":"..."}`（六个变更计划端点同款，均无信封）。
 - **19095 运维面**：`/audit/events` 返回 `{items,nextCursor,hasMore,startTime,endTime}` 原始 JSON；
   `/healthz` `{"status":"ok"}`；`/readyz` `{"status":"ready"|"not_ready","checks":{"database":..,"redis":..}}`（503 表未就绪）；
   `/metrics` 为 Prometheus 文本。
@@ -78,6 +83,9 @@
 `message` → `detail` → `title` → `localizedMessage` → `error`（字符串；附 `reason`）
 → `error.message`（JSON-RPC 对象，附 `data`）→ 原始响应体截断（按 rune 截断到 512 字符并加 `…`）。
 原始响应体保留供排障（可能含敏感信息，禁止直接写日志）。
+错误信封的 `data` 必须保留（Go：`APIError.Data`），如登录 MFA 挑战的 `{"mfaRequired":true}`
+与 401 的 `data.accessState`。Go SDK 对 MFA 挑战另返回 `*MFARequiredError`
+（`errors.Is(err, ErrMFARequired)` 成立，且可 `errors.As` 回 `*APIError`）。
 
 ## 5. 重试、超时与响应体上限
 
@@ -96,6 +104,12 @@
 - 所有列表排序追加主键 `id` 作为唯一 tiebreaker；offset 翻页在并发写入下仍可能重复/遗漏。
 - 需要严格增量的消费方按服务端 README `10 的「水位 `(create_time, id)` 遇到水位行即停」协议自行实现。
 - 自动翻页工具（如 Go `CollectPages`）以 `total` 与短页判定终止；必须处理服务端 clamp `pageSize` 的情况。
+- **列表过滤参数（契约声明，SDK 必须编码到 query 发送）**：
+  - `GET /api/mcp.kuboard.cn/v4/change-plans`：`status/planId/clientName/taskId/clusterId/namespace/dangerLevel/keyword/expiresWithinMinutes/sortBy/sortOrder`；
+  - `GET /api/cluster.kuboard.cn/v4/cluster-cache`：`labelSelector/taintSelector/nodeStatus`；
+  - `GET /api/cluster.kuboard.cn/v4/cluster`：`startTime/endTime`。
+  v0.5.0 服务端尚未把这些条件下传查询核（有效过滤仅部分字段），修复跟踪见 issue #5；
+  在服务端补齐前调用方不得假定过滤已生效。
 
 ## 7. 审计事件游标（19095 `/audit/events`）
 
@@ -113,8 +127,13 @@
 - `initialize` 响应为 `application/json` 且响应头带 `Mcp-Session-Id`；随后发送无 `id` 的
   `notifications/initialized`（202）。其余请求响应为单帧 SSE：`id:<session>\nevent:message\ndata:<json>\n\n`。
 - `tools/list` 是逐用户裁剪后的可见子集（白名单 → RBAC → capability → 审批门）；全量清单见 `mcp/tools.json`。
-- `tools/call` 结果：`{"content":[{"type":"text","text":"..."}],"isError":false}`；
-  `isError=true` 属**工具级错误**（不是协议错误）；未知工具返回 JSON-RPC error `-32602`。
+- `tools/call` 结果：`{"content":[{"type":"text","text":"..."}],"isError":false}`。
+  **工具级失败**有两种线上形态（都不是协议错误）：
+  1. `isError=true`（如变更计划工具错误）；
+  2. `isError=false` 但正文 JSON 文本为 `{"success":false,...}`（服务端通用工具错误、审批门拦截、能力门隐藏）。
+  各语言 SDK 必须把两者都判定为工具级错误（Go：`CallTool` 返回非 nil `*CallToolResult` 与
+  `*mcp.ToolError`；`CallToolJSON` 返回 `*mcp.ToolError`）。未知工具返回 JSON-RPC error
+  `-32602`，不是 `success:false` 信封。
 - 404 `Session not found: <id>` 只能清除本次请求所用的会话。`ping` 和 `tools/list` 可重建后重试一次，`tools/call` 需要由调用方决定是否重试。
 - 响应使用 JSON-RPC 2.0，`id` 必须与请求相符，`result` 和 `error` 仅有一个有效。不要把其他请求的 SSE 帧用作本次结果。
 - 解析 SSE 时注意：服务端把整帧 JSON 写在**单个 `data:` 行**，大对象可超过 1 MiB，不要用有 1 MiB 行上限的解析器。

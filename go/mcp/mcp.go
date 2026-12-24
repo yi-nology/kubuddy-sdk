@@ -104,7 +104,11 @@ type Content struct {
 }
 
 // CallToolResult 是 tools/call 的结果。
-// IsError 是工具级错误（如审批门拦截、未知工具返回的 success:false 信封），不是协议错误。
+// IsError 是服务端显式声明的工具级错误（isError=true），不是协议错误。
+// 注意：服务端多数工具失败（通用工具错误、审批门拦截、能力门隐藏）实际返回
+// isError=false + 正文 JSON {"success":false,...}；CallTool/CallToolJSON 会同时识别两种形态
+// 并返回 *ToolError（*CallToolResult 仍可读取原始 Content/IsError）。
+// 未知工具返回 JSON-RPC error -32602（*RPCError），不是 success:false 信封。
 type CallToolResult struct {
 	Content           []Content       `json:"content"`
 	IsError           bool            `json:"isError,omitempty"`
@@ -368,7 +372,12 @@ func (c *Client) ListTools(ctx context.Context) ([]Tool, error) {
 }
 
 // CallTool 调用一个 MCP 工具。args 为 nil 时发送空对象。
-// 工具级错误体现在返回结果的 IsError 字段（不是 error）；协议 / 传输错误才返回 error。
+//
+// 工具级失败会同时返回非 nil 的 *CallToolResult 与 *ToolError：
+//   - result.isError=true（如变更计划工具错误）；或
+//   - result.isError=false 但正文 JSON 为 {"success":false,...}（通用工具错误 / 审批门 / 能力门）。
+//
+// 协议 / 传输 / JSON-RPC 错误（如未知工具 -32602）返回 error 且 result 为 nil。
 func (c *Client) CallTool(ctx context.Context, name string, args any) (*CallToolResult, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
@@ -381,12 +390,38 @@ func (c *Client) CallTool(ctx context.Context, name string, args any) (*CallTool
 	if err := c.call(ctx, "tools/call", map[string]any{"name": name, "arguments": args}, &res); err != nil {
 		return nil, err
 	}
+	if toolErr := toolResultError(&res); toolErr != nil {
+		return &res, toolErr
+	}
 	return &res, nil
 }
 
-// ToolError 表示工具级错误（CallToolResult.IsError=true），Error() 返回工具正文。
+// ToolError 表示工具级失败（CallToolResult.IsError=true，或正文 JSON 的 success=false 信封）。
+// Error() 返回工具正文。
 type ToolError struct {
 	Text string
+}
+
+// toolResultError 识别服务端两种工具级失败形态，返回 nil 表示成功。
+func toolResultError(res *CallToolResult) *ToolError {
+	if res == nil {
+		return nil
+	}
+	if res.IsError {
+		return &ToolError{Text: res.Text()}
+	}
+	text := res.Text()
+	trimmed := strings.TrimSpace(text)
+	if trimmed == "" || trimmed[0] != '{' {
+		return nil
+	}
+	var env struct {
+		Success *bool `json:"success"`
+	}
+	if err := json.Unmarshal([]byte(trimmed), &env); err != nil || env.Success == nil || *env.Success {
+		return nil
+	}
+	return &ToolError{Text: text}
 }
 
 // Error 实现 error。
@@ -398,14 +433,12 @@ func (e *ToolError) Error() string {
 }
 
 // CallToolJSON 调用工具并把 text content 按 JSON 解到 out。
-// 工具返回 isError=true 时返回 *ToolError；协议 / 传输错误原样返回；空正文不覆盖 out。
+// 工具级失败（isError=true 或正文 {"success":false,...}）返回 *ToolError，不覆盖 out；
+// 协议 / 传输 / JSON-RPC 错误原样返回；空正文不覆盖 out。
 func (c *Client) CallToolJSON(ctx context.Context, name string, args, out any) error {
 	res, err := c.CallTool(ctx, name, args)
 	if err != nil {
 		return err
-	}
-	if res.IsError {
-		return &ToolError{Text: res.Text()}
 	}
 	text := strings.TrimSpace(res.Text())
 	if text == "" {

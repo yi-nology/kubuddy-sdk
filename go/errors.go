@@ -22,6 +22,8 @@ var (
 	ErrServer           = errors.New("kubuddy: server error")
 	ErrOperationFailed  = errors.New("kubuddy: operation failed")
 	ErrResponseTooLarge = errors.New("kubuddy: response body exceeds limit")
+	// ErrMFARequired 表示登录需要 MFA 校验码（HTTP 400 且错误信封 data.mfaRequired=true）。
+	ErrMFARequired = errors.New("kubuddy: MFA code required")
 )
 
 // APIError 是 HTTP 非 2xx（或信封 code != 200）响应。
@@ -31,6 +33,9 @@ type APIError struct {
 	Message    string
 	Exception  string
 	RequestID  string
+	// Data 是错误信封的 data 原样（如登录 MFA 挑战 {"mfaRequired":true}、
+	// 401 的 {"accessState":"..."}）；无 data 字段时为 nil。
+	Data json.RawMessage
 	// RawBody 是原始响应体（排障用；可能含敏感信息，勿直接写入日志）。
 	RawBody []byte
 }
@@ -128,6 +133,11 @@ func newAPIError(status int, requestID string, body []byte) *APIError {
 		var code int
 		if json.Unmarshal(raw, &code) == nil && code != 0 {
 			e.Code = code
+		}
+	}
+	if raw, ok := obj["data"]; ok {
+		if trimmed := bytes.TrimSpace(raw); len(trimmed) > 0 && !bytes.Equal(trimmed, []byte("null")) {
+			e.Data = append(json.RawMessage(nil), trimmed...)
 		}
 	}
 	e.Exception = jsonScalarString(obj["exception"])

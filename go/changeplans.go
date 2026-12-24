@@ -22,6 +22,10 @@ const (
 )
 
 // ChangePlanQuery 是变更计划列表（GET /api/mcp.kuboard.cn/v4/change-plans）的查询参数。
+// 所有非零字段都按契约编码为 query 参数发送。注意：服务端 v0.5.0 只落实了
+// status/planId/clientName/pageNum/pageSize，taskId/clusterId/namespace/dangerLevel/keyword/
+// expiresWithinMinutes/sortBy/sortOrder 目前会被忽略（跟踪 issue #5）；在服务端修复前
+// 不能依赖这些过滤条件收窄结果集。
 type ChangePlanQuery struct {
 	PageNum              int64
 	PageSize             int64

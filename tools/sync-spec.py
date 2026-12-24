@@ -25,6 +25,28 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 OLD_RPC_IMPORT = "github.com/yi-nology/kubuddy-service/kitex_gen/kubuddyrpc"
 NEW_RPC_IMPORT = "github.com/yi-nology/kubuddy-sdk/go/rpc/internal/kubuddyrpc"
 
+# analysis/api-map.json 的 ann（Spring 参数绑定注解）到 routes.json 的 in 映射。
+ANN_TO_IN = {
+    "PathVariable": "path",
+    "RequestParam": "query",
+    "RequestBody": "body",
+    "RequestHeader": "header",
+}
+
+# 容器 / 框架注入的伪参数（api-map 中 ann 为空）不是 HTTP 参数，投影时剔除。
+CONTAINER_PARAM_TYPES = frozenset({
+    "Authentication",
+    "HttpMethod",
+    "HttpServletRequest",
+    "HttpServletResponse",
+    "ModelMap",
+    "Principal",
+})
+
+# 路径占位符名 != api-map wire 名时的显式别名（占位符名 -> wire 名）。
+# Helm 控制器写作 @PathVariable("ns") String namespace，路由占位符是 {ns}。
+PATH_PLACEHOLDER_ALIASES = {"ns": "namespace"}
+
 
 def default_service_dir() -> pathlib.Path:
     return REPO_ROOT.parent / "kubuddy-service"
@@ -42,6 +64,52 @@ def route_key(method: str, path: str) -> str:
     return method + " " + re.sub(r"\{(\w+)\}", r":\1", path)
 
 
+def path_placeholder_names(path: str) -> list[str]:
+    """返回路径占位符名（{*path} -> path，{path:[^.]*} -> path）。"""
+    names = []
+    for raw in re.findall(r"\{([^}]*)\}", path):
+        name = raw.split(":", 1)[0].lstrip("*")
+        if name:
+            names.append(name)
+    return names
+
+
+def project_param(route: dict, p: dict) -> dict | None:
+    """按 api-map 的 ann/wire 投影单个参数；容器注入伪参数返回 None。"""
+    ann = p.get("ann") or ""
+    typ = p.get("type") or ""
+    if not ann and typ in CONTAINER_PARAM_TYPES:
+        return None
+    wire = str(p.get("wire") or p.get("name") or "")
+    if not wire:
+        return None
+    if ann:
+        in_kind = ANN_TO_IN.get(ann)
+        if in_kind is None:
+            raise ValueError(
+                f"unsupported param annotation {ann!r} on {route['method']} {route['path']}"
+            )
+    else:
+        in_kind = "path" if "{" + wire + "}" in route["path"] else "query"
+    name = wire
+    if in_kind == "path":
+        placeholders = path_placeholder_names(route["path"])
+        if name not in placeholders:
+            aliased = [ph for ph in placeholders if PATH_PLACEHOLDER_ALIASES.get(ph) == name]
+            if len(aliased) != 1:
+                raise ValueError(
+                    f"path variable {name!r} has no matching placeholder on "
+                    f"{route['method']} {route['path']}"
+                )
+            name = aliased[0]
+    return {
+        "name": name,
+        "in": in_kind,
+        "type": p.get("type"),
+        "required": bool(p.get("required")),
+    }
+
+
 def project_routes(api_map: dict, registered: set[str]) -> dict:
     seen = set()
     routes = []
@@ -55,17 +123,14 @@ def project_routes(api_map: dict, registered: set[str]) -> dict:
         seen.add(key)
         params = []
         for p in r.get("params", []):
-            name = p.get("name")
-            in_kind = p.get("in") or ("path" if "{" + str(name) + "}" in r["path"] else "query")
-            params.append({
-                "name": name,
-                "in": in_kind,
-                "type": p.get("type"),
-                "required": bool(p.get("required")),
-            })
+            projected = project_param(r, p)
+            if projected is not None:
+                params.append(projected)
+        method, registered_path = key.split(" ", 1)
         routes.append({
-            "method": key.split(" ", 1)[0],
+            "method": method,
             "path": r["path"],
+            "registeredPath": registered_path,
             "operationId": r.get("java_method", ""),
             "controller": r.get("handler", ""),
             "tag": r.get("tag_name", ""),

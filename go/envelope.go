@@ -48,12 +48,17 @@ func decodeEnvelopeResponse(resp *Response, out any) error {
 		if statusCode == http.StatusOK {
 			statusCode = env.Code
 		}
+		var data json.RawMessage
+		if trimmed := bytes.TrimSpace(env.Data); len(trimmed) > 0 && !bytes.Equal(trimmed, []byte("null")) {
+			data = append(json.RawMessage(nil), trimmed...)
+		}
 		return &APIError{
 			StatusCode: statusCode,
 			Code:       env.Code,
 			Message:    msg,
 			Exception:  env.Exception,
 			RequestID:  resp.RequestID,
+			Data:       data,
 			RawBody:    resp.Body,
 		}
 	}
