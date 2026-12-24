@@ -74,6 +74,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Validate spec artifacts
         run: python3 tools/check-spec.py
+      - name: Test spec tooling
+        run: python3 tools/test_sync_spec.py
       - name: Check out the matching service contracts
         uses: actions/checkout@v7
         with:

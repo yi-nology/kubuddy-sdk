@@ -23,6 +23,8 @@ type ClusterCacheItem struct {
 
 // ClusterCacheQuery 是 GET /api/cluster.kuboard.cn/v4/cluster-cache 的查询参数。
 // APIGroup / Resource / Namespaced 为服务端必填项（core 组 APIGroup 传空串）。
+// LabelSelector / TaintSelector / NodeStatus 按契约编码为 query 参数发送，但服务端 v0.5.0
+// 的 listK8sObjectInCache 尚未接入这些过滤（跟踪 issue #5，服务端修复前会被忽略）。
 type ClusterCacheQuery struct {
 	PageNum               int64
 	PageSize              int64

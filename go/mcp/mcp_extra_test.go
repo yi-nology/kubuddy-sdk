@@ -32,8 +32,50 @@ func TestCallToolJSON(t *testing.T) {
 		t.Fatalf("err = %v, want *ToolError with boom", err)
 	}
 
+	var hiddenOut map[string]any
+	err = cli.CallToolJSON(ctx, "hidden_tool", nil, &hiddenOut)
+	var hiddenErr *ToolError
+	if !errors.As(err, &hiddenErr) || !strings.Contains(hiddenErr.Text, `"success":false`) || !strings.Contains(hiddenErr.Text, "capability gate") {
+		t.Fatalf("hidden_tool err = %v, want *ToolError with success:false payload", err)
+	}
+	if hiddenOut != nil {
+		t.Errorf("hidden_tool out = %v, want untouched nil", hiddenOut)
+	}
+
 	if err := cli.CallToolJSON(ctx, "no_such", nil, &out); err == nil {
 		t.Error("unknown tool should fail")
+	}
+}
+
+func TestToolResultError(t *testing.T) {
+	cases := []struct {
+		name    string
+		text    string
+		isError bool
+		want    bool
+	}{
+		{"success envelope", `{"success":true,"summary":"ok"}`, false, false},
+		{"failure envelope", `{"success":false,"summary":"hidden","data":null}`, false, true},
+		{"isError true wins", `{"success":true}`, true, true},
+		{"plain text isError true", "boom", true, true},
+		{"plain text no flag", "boom", false, false},
+		{"empty text", "", false, false},
+		{"invalid json", "{not json", false, false},
+		{"non-object json", "[1,2]", false, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := toolResultError(&CallToolResult{Content: []Content{{Type: "text", Text: tc.text}}, IsError: tc.isError})
+			if (got != nil) != tc.want {
+				t.Fatalf("toolResultError = %v, want error=%v", got, tc.want)
+			}
+			if got != nil && got.Text != tc.text {
+				t.Errorf("ToolError.Text = %q, want %q", got.Text, tc.text)
+			}
+		})
+	}
+	if toolResultError(nil) != nil {
+		t.Error("nil result should not be an error")
 	}
 }
 

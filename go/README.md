@@ -66,7 +66,7 @@ objects, err := cli.ListCachedObjects(ctx, kubuddy.ClusterCacheQuery{
 | `WithToken(jwt)` | 人类会话 JWT |
 | `WithHTTPClient` / `WithTimeout` | 自定义 `*http.Client` / 单请求超时（默认 30s） |
 | `WithUserAgent` | 默认 `kubuddy-sdk-go/0.5.0` |
-| `WithHeader(k, v)` / `WithHeaderInjector(fn)` | 静态附加头 / 每请求动态头（traceparent、动态凭据；本 SDK 不引入 OTel 依赖） |
+| `WithHeader(k, v)` / `WithHeaderInjector(fn)` | 静态附加头（同名按 Add 追加；`Content-Type` 例外，按覆盖语义最后设置生效）/ 每请求动态头（traceparent、动态凭据；本 SDK 不引入 OTel 依赖） |
 | `WithRetry(max, base)` / `WithRetryJitter(0~1)` | 只读请求重试次数与退避（默认 2 次 / 200ms / 20% 单边向上抖动 / 上限 5s） |
 | `WithMaxResponseBytes(n)` | 响应体上限（默认 64 MiB；超限返回 `ErrResponseTooLarge`） |
 | `WithRequestID(ctx, id)` | 透传 `Kb-Request-Id` 并回显到 `Response.RequestID` / `APIError.RequestID` |
@@ -106,7 +106,20 @@ case errors.Is(err, kubuddy.ErrResponseTooLarge):
 兼容错误体：KuboardResponse 信封、RFC 7807 ProblemDetail、变更计划 `{error,reason}` /
 `{success:false,message}`、JSON-RPC `error.message`、纯文本（按 rune 截断 512 字符）。
 `APIError.BizError()` 可转换为 `oekit/pkg/errors.BizError`（`BizCode`=`Code`、`HTTPCode`=`StatusCode`）。
-`APIError.RawBody` 保留原始响应体（排障用，可能含敏感信息，勿直接落日志）。
+`APIError.RawBody` 保留原始响应体（排障用，可能含敏感信息，勿直接落日志）；
+`APIError.Data` 保留错误信封的 `data`（如登录 MFA 挑战 `{"mfaRequired":true}`、401 的 `data.accessState`）。
+
+### 登录契约（`Login`）
+
+- 成功 `data` 含 `accessToken` / `tokenId` / `mfaRecoveryCodesRemaining` 及可选
+  `mfaBindRequired` / `mfaVerified`；`LoginResult.MFARequired` 仅历史兼容，服务端从不设置。
+- 用户名或密码错误、账号锁定/过期/禁用：HTTP 401（`ErrUnauthorized`）；开启详细失败提示时
+  `APIError.Data` 含 `accessState`（`locked`/`expired`/`disabled`/`passwordExpired`）。
+- 参数缺失、密码非 Base64、`userSource` 非法、MFA 校验码无效：HTTP 400（`ErrBadRequest`）。
+- MFA 校验码必填：HTTP 400 且信封 `data.mfaRequired=true`，返回 `*kubuddy.MFARequiredError`
+  （`errors.Is(err, ErrMFARequired)` 与 `errors.Is(err, ErrBadRequest)` 均成立，
+  `errors.As(err, &apiErr)` 仍可取 `*APIError`）；调用方据此提示输入 TOTP 后重试。
+- 服务端内部错误（请求体非法 JSON、查询用户失败、签发令牌失败）：HTTP 500（`ErrServer`）。
 
 ### 重试与传输（oekit 集成）
 
@@ -135,6 +148,13 @@ _, err = cli.DeleteChangePlan(ctx, planID)
 失败 `{success:false,message}`、未认证 401 `{error,reason}`）；SDK 已按端点正确解码。
 审批 / 拒绝 / 回滚 / 删除在 REST 面需要人类 JWT（`WithToken`）；机器身份请走 MCP 变更计划工具流
 （`create_plan → append_step_to_plan → finalize_plan → 用户审批 → apply_plan`）。
+未认证 401 / 越权 403 为无信封 `{"error":...,"reason":...,"planId"?}` 错误。
+
+`ChangePlanQuery` 的 `TaskID` / `ClusterID` / `Namespace` / `DangerLevel` / `Keyword` /
+`ExpiresWithinMinutes` / `SortBy` / `SortOrder` 均编码到 query；`ClusterCacheQuery` 的
+`LabelSelector` / `TaintSelector` / `NodeStatus` 与 `ClusterListQuery` 的 `StartTime` /
+`EndTime` 同理。服务端 v0.5.0 暂未把这些条件下传查询核（SDK 已按契约发送，修复跟踪 issue #5），
+在服务端补齐前不要依赖这些过滤条件生效。
 
 ## 审计事件与探针（19095）
 
@@ -172,9 +192,12 @@ err = mcpCli.CallToolJSON(ctx, "list_clusters", map[string]any{}, &out)
   可走 SSE 帧响应（`data:<json>`）。收到 404 `Session not found` 后，`ping` 和 `tools/list` 会重建会话并重试一次，`tools/call` 直接返回 `ErrSessionNotFound`，避免重复执行工具。
 - 鉴权只认 `<AK>.<SK>`（JWT 一律 401）。`tools/list` 是逐用户裁剪子集；全量清单见
   [`../spec/mcp/tools.json`](../spec/mcp/tools.json)。
-- `CallTool` 返回 `*CallToolResult`（`IsError` 为工具级错误）；`CallToolJSON` 自动把 text content
-  解 JSON 到 `out`，`IsError=true` 时返回 `*mcp.ToolError`。协议 / 传输错误为 `*mcp.RPCError` 或
-  `*mcp.HTTPError`（哨兵 `ErrUnauthorized` / `ErrForbidden` / `ErrSessionNotFound` / `ErrResponseTooLarge`）。
+- `CallTool` 返回 `*CallToolResult`。工具级失败有两种线上形态且都会返回 `*mcp.ToolError`：
+  1) `result.isError=true`；2) 服务端 `isError=false` 但正文 JSON 为 `{"success":false,...}`
+  （通用工具错误、审批门拦截、能力门隐藏）。此时 `CallTool` 同时返回非 nil 结果与错误，结果仍可读取原始
+  `Content`/`IsError`。`CallToolJSON` 自动把 text content 解 JSON 到 `out`，工具级失败返回
+  `*mcp.ToolError` 且不覆盖 `out`。协议 / 传输 / JSON-RPC 错误（未知工具 `-32602`）为
+  `*mcp.RPCError` 或 `*mcp.HTTPError`（哨兵 `ErrUnauthorized` / `ErrForbidden` / `ErrSessionNotFound` / `ErrResponseTooLarge`）。
 - 传输同样经 `oekit/pkg/httpjson.DoRaw`（`WithMaxResponseBytes` 默认 64 MiB）。
 - 未复用 `oekit/pkg/sse.FrameReader`：其单行上限 1 MiB，而 MCP 响应把整帧 JSON 写成单个 `data:` 行
   （大对象/日志类工具可超 1 MiB）；SDK 按整体响应体上限读取并核对 JSON-RPC 请求 ID，避免截断或串用其他请求的结果。
@@ -209,8 +232,12 @@ var out kubuddy.Page[kubuddy.Cluster]
 err = cli.DoEnvelope(ctx, http.MethodGet, kubuddy.PathClusters, query, nil, &out) // 解信封 data
 ```
 
-`body` 支持 `nil` / `[]byte` / `string` / `io.Reader` / 可 JSON 序列化值（非上述类型按 JSON 发送并带
-`Content-Type: application/json`）。路径段自行 `url.PathEscape`。`DoOps` 走 19095 端口。
+`body` 支持 `nil` / `[]byte` / `string` / `io.Reader` / 可 JSON 序列化值。只有可 JSON 序列化的值
+才自动带 `Content-Type: application/json`；`[]byte` / `string` / `io.Reader` 原始 body **不**自动设置
+Content-Type，需用 `WithHeader("Content-Type", ...)`（`Content-Type` 按覆盖语义：最后一次设置生效，
+不与自动值重复）或 `WithHeaderInjector` 指定，例如 `/k8s-api` 的 `application/yaml`、
+`application/strategic-merge-patch+json`、`application/merge-patch+json`。路径段自行 `url.PathEscape`。
+`DoOps` 走 19095 端口。
 
 ## 测试与门禁
 

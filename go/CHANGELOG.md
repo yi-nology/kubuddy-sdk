@@ -1,5 +1,20 @@
 # Go SDK 更新记录
 
+## 未发布（审计修复）
+
+- 登录契约：修正 400/401/500 状态说明；`APIError` 增加 `Data` 保留错误信封 data；MFA 校验码必填返回
+  `*MFARequiredError`（`errors.Is(err, ErrMFARequired)`，仍可 errors.As 回 `*APIError`）；
+  `LoginResult.MFARequired` 标记 Deprecated（服务端成功响应从不设置）。
+- `Client.Do`：仅 JSON 序列化 body 自动带 `Content-Type: application/json`；`[]byte`/`string`/`io.Reader`
+  原始 body 不再强制 JSON 头；`WithHeader("Content-Type", ...)` 改为覆盖语义（最后设置生效，不再追加重复头）。
+- MCP：`CallTool`/`CallToolJSON` 同时识别 `isError=true` 与服务端 `isError=false` + 正文
+  `{"success":false,...}` 两种工具级失败并返回 `*ToolError`（原始 `*CallToolResult` 仍可读取）。
+- 契约：`sync-spec.py` 按 api-map 的 `ann`/`wire` 投影参数位置与线名并输出 `registeredPath`，
+  重生成 `spec/rest/routes.json`；`check-spec.py` 校验参数投影、OpenAPI 错误响应引用与 fixture；
+  新增 `tools/test_sync_spec.py` 投影单测。
+- 文档：OpenAPI 补变更计划无信封错误（`ChangePlanError`）、集群 404 信封、登录 400/401；
+  明确列表过滤参数契约与 v0.5.0 服务端未落实范围（issue #5）。
+
 ## go/v0.5.0
 
 适用于 KuBuddy Server v0.5.0。Go 最低版本为 1.26，保留 v0.3.0 的模块路径和依赖下限。

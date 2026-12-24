@@ -147,6 +147,8 @@ func (f *fakeMCP) handle(w http.ResponseWriter, r *http.Request) {
 			writeSSE(fmt.Sprintf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"success\\\":true}\"}],\"isError\":false}}", idStr))
 		case "fail_tool":
 			writeSSE(fmt.Sprintf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"boom\"}],\"isError\":true}}", idStr))
+		case "hidden_tool":
+			writeSSE(fmt.Sprintf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"success\\\":false,\\\"summary\\\":\\\"tool hidden by capability gate\\\",\\\"data\\\":null}\"}],\"isError\":false}}", idStr))
 		default:
 			writeSSE(fmt.Sprintf("{\"jsonrpc\":\"2.0\",\"id\":%s,\"error\":{\"code\":-32602,\"message\":\"Unknown tool: invalid_tool_name\",\"data\":\"Tool not found: %s\"}}", idStr, name))
 		}
@@ -250,11 +252,21 @@ func TestCallTool(t *testing.T) {
 	}
 
 	res, err = cli.CallTool(ctx, "fail_tool", nil)
-	if err != nil {
-		t.Fatalf("fail_tool err: %v", err)
+	var toolErr *ToolError
+	if !errors.As(err, &toolErr) || toolErr.Text != "boom" {
+		t.Fatalf("fail_tool err = %v, want *ToolError(boom)", err)
 	}
-	if !res.IsError || res.Text() != "boom" {
+	if res == nil || !res.IsError || res.Text() != "boom" {
 		t.Errorf("fail_tool res = %+v text = %q", res, res.Text())
+	}
+
+	res, err = cli.CallTool(ctx, "hidden_tool", nil)
+	var hiddenErr *ToolError
+	if !errors.As(err, &hiddenErr) || !strings.Contains(hiddenErr.Text, `"success":false`) || !strings.Contains(hiddenErr.Text, "capability gate") {
+		t.Fatalf("hidden_tool err = %v, want *ToolError with success:false payload", err)
+	}
+	if res == nil || res.IsError || !strings.Contains(res.Text(), `"success":false`) {
+		t.Errorf("hidden_tool res = %+v text = %q", res, res.Text())
 	}
 
 	_, err = cli.CallTool(ctx, "no_such", nil)

@@ -78,7 +78,7 @@ paths:
                       data: {$ref: '#/components/schemas/Cluster'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+        '404': {$ref: '#/components/responses/NotFoundEnvelope'}
 
   /api/cluster.kuboard.cn/v4/cluster-cache:
     get:
@@ -315,7 +315,7 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ChangePlanPage'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
+        '401': {$ref: '#/components/responses/ChangePlanUnauthorized'}
 
   /api/mcp.kuboard.cn/v4/change-plans/{planId}:
     get:
@@ -330,7 +330,8 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ChangePlanDetailResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
+        '401': {$ref: '#/components/responses/ChangePlanUnauthorized'}
+        '403': {$ref: '#/components/responses/ChangePlanForbidden'}
     delete:
       tags: [change-plans]
       operationId: deleteChangePlan
@@ -343,8 +344,8 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ChangePlanOperationResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+        '401': {$ref: '#/components/responses/ChangePlanUnauthorized'}
+        '403': {$ref: '#/components/responses/ChangePlanForbidden'}
 
   /api/mcp.kuboard.cn/v4/change-plans/{planId}/approve:
     post:
@@ -370,8 +371,8 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ChangePlanOperationResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+        '401': {$ref: '#/components/responses/ChangePlanUnauthorized'}
+        '403': {$ref: '#/components/responses/ChangePlanForbidden'}
 
   /api/mcp.kuboard.cn/v4/change-plans/{planId}/reject:
     post:
@@ -395,8 +396,8 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ChangePlanOperationResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+        '401': {$ref: '#/components/responses/ChangePlanUnauthorized'}
+        '403': {$ref: '#/components/responses/ChangePlanForbidden'}
 
   /api/mcp.kuboard.cn/v4/change-plans/{planId}/rollback:
     post:
@@ -411,8 +412,8 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ChangePlanOperationResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+        '401': {$ref: '#/components/responses/ChangePlanUnauthorized'}
+        '403': {$ref: '#/components/responses/ChangePlanForbidden'}
 
   /api/login.kuboard.cn/v4/login:
     post:
@@ -427,7 +428,7 @@ paths:
             schema: {$ref: '#/components/schemas/LoginRequest'}
       responses:
         '200':
-          description: OK
+          description: OK（成功响应从不设置 data.mfaRequired）
           content:
             application/json:
               schema:
@@ -436,8 +437,38 @@ paths:
                   - type: object
                     properties:
                       data: {$ref: '#/components/schemas/LoginResult'}
+        '400':
+          description: |
+            参数错误（username/password 缺失、密码非 Base64、userSource 非法）；
+            MFA 校验码必填时返回信封 data.mfaRequired=true，MFA 校验码无效时返回 400 信封。
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          mfaRequired: {type: boolean}
+        '401':
+          description: |
+            用户名或密码错误 / 账号锁定、过期、禁用（错误信封）。
+            服务端开启详细失败提示时，data.accessState 为 locked / expired / disabled / passwordExpired 等。
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          accessState: {type: string}
         '500':
-          description: 口令错误 / 参数错误（上游契约返回 500 信封）
+          description: 服务端内部错误（请求体非法 JSON、查询用户失败、签发令牌失败）——错误信封
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Envelope'}
@@ -558,10 +589,25 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Envelope'}
     NotFound:
-      description: 不存在
+      description: 路由未匹配（静态资源 404，RFC 7807 ProblemDetail）
       content:
         application/json:
           schema: {$ref: '#/components/schemas/ProblemDetail'}
+    NotFoundEnvelope:
+      description: 处理器返回的不存在（KuboardResponse 错误信封，如集群详情 404）
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Envelope'}
+    ChangePlanUnauthorized:
+      description: 变更计划未认证（无信封形态，不使用 KuboardResponse）
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ChangePlanError'}
+    ChangePlanForbidden:
+      description: 变更计划越权（无信封形态；可能带 planId）
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ChangePlanError'}
 
   schemas:
     Envelope:
@@ -585,6 +631,15 @@ components:
         status: {type: integer}
         detail: {type: string}
         instance: {type: string}
+
+    ChangePlanError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error: {type: string, description: unauthorized / forbidden 等}
+        reason: {type: string, description: 拒绝原因}
+        planId: {type: string, description: 越权操作的计划 ID（403 时出现）}
 
     K8sVersion:
       type: object
@@ -897,7 +952,10 @@ components:
       properties:
         accessToken: {type: string}
         tokenId: {type: string}
-        mfaRequired: {type: boolean}
+        mfaRequired:
+          type: boolean
+          deprecated: true
+          description: 历史兼容字段；服务端成功响应从不设置。MFA 挑战见 400 响应的 data.mfaRequired。
         mfaBindRequired: {type: boolean}
         mfaRecoveryCodesRemaining: {type: integer}
         mfaVerified: {type: boolean}

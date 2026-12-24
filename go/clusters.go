@@ -78,6 +78,8 @@ type ClusterStatus struct {
 }
 
 // ClusterListQuery 是 GET /api/cluster.kuboard.cn/v4/cluster 的查询参数（空字段不发送）。
+// StartTime / EndTime 按契约编码为 query 参数发送，但服务端 v0.5.0 的 listClusters
+// 尚未下传时间范围（跟踪 issue #5，服务端修复前会被忽略）。
 type ClusterListQuery struct {
 	PageNum      int64
 	PageSize     int64
