@@ -16,7 +16,7 @@ import (
 
 const (
 	MaxTargets         = 32
-	MaxResources       = 3
+	MaxResources       = 4
 	MaxCredentialBytes = 1024
 )
 
@@ -67,7 +67,7 @@ func Resources(resources []string) bool {
 		}
 		seen[resource] = true
 		switch resource {
-		case "deployments", "replicasets", "pods", "events":
+		case "deployments", "replicasets", "pods", "events", "services":
 		default:
 			return false
 		}

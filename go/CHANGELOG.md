@@ -2,6 +2,7 @@
 
 ## 未发布（审计修复）
 
+- 观察凭据：`scope.resources` 接受 `services`，服务端按 Pod 选择器归属返回目标 Deployment 独占的 Service（服务端 v0.5.3 起）。
 - 登录契约：修正 400/401/500 状态说明；`APIError` 增加 `Data` 保留错误信封 data；MFA 校验码必填返回
   `*MFARequiredError`（`errors.Is(err, ErrMFARequired)`，仍可 errors.As 回 `*APIError`）；
   `LoginResult.MFARequired` 标记 Deprecated（服务端成功响应从不设置）。
