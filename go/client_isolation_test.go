@@ -16,7 +16,7 @@ func TestAnonymousHeadersAndAuditIdentity(t *testing.T) {
 	var requests atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests.Add(1)
-		if r.Header.Get("User-Agent") != "kubuddy-sdk-go/0.7.0" || r.Header.Get("X-Team") != "demo" {
+		if r.Header.Get("User-Agent") != "kubuddy-sdk-go/0.8.0" || r.Header.Get("X-Team") != "demo" {
 			t.Error("missing common headers")
 		}
 		w.Header().Set("Content-Type", "application/json")
