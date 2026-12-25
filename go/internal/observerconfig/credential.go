@@ -16,6 +16,7 @@ import (
 
 const (
 	MaxTargets         = 32
+	MaxResources       = 3
 	MaxCredentialBytes = 1024
 )
 
@@ -47,6 +48,27 @@ func Targets(namespace string, targets map[string]string) bool {
 	}
 	for name, container := range targets {
 		if !Name(name) || !Label(container) {
+			return false
+		}
+	}
+	return true
+}
+
+// Resources accepts the optional read scope extension. 空列表 = 只允许
+// deployments；不允许重复值和未知资源。
+func Resources(resources []string) bool {
+	if len(resources) > MaxResources+1 {
+		return false
+	}
+	seen := make(map[string]bool, len(resources))
+	for _, resource := range resources {
+		if seen[resource] {
+			return false
+		}
+		seen[resource] = true
+		switch resource {
+		case "deployments", "replicasets", "pods", "events":
+		default:
 			return false
 		}
 	}

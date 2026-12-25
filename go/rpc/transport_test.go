@@ -40,10 +40,9 @@ func TestKitexCredentialIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	svc := new(wireService)
-	opts := []server.Option{server.WithListener(listener), ekitkitex.WithBizErrorBridgeServer(ekitkitex.WithBizErrorMapper(func(err error) (int32, string, bool) {
+	opts := []server.Option{server.WithListener(listener), server.WithSuite(kitexotel.NewServerTracingSuite()), ekitkitex.WithBizErrorBridgeServer(ekitkitex.WithBizErrorMapper(func(err error) (int32, string, bool) {
 		return CodeUnauthorized, "invalid key", errors.Is(err, kubuddy.ErrUnauthorized)
 	}))}
-	opts = append(opts, kitexotel.NewTracingServerOptions()...)
 	srv := kubuddyrpcservice.NewServer(svc, opts...)
 	done := make(chan error, 1)
 	go func() { done <- srv.Run() }()

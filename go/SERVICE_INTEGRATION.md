@@ -61,9 +61,12 @@ go install github.com/yi-nology/kubuddy-sdk/go/cmd/kubuddy-observer@v0.5.0
   "clusterName": "example",
   "apiServer": "https://cluster.example:6443",
   "namespace": "web",
-  "targets": {"api": "app", "gateway": "nginx"}
+  "targets": {"api": "app", "gateway": "nginx"},
+  "resources": ["replicasets", "pods", "events"]
 }
 ```
+
+`resources` 可省略，缺省只允许 Deployment 核对。需要资源树、历史修订或事件时，登记 `replicasets`、`pods`、`events`（服务端 v0.5.3 起）；服务端只放行目标 Deployment 归属树内的对象，并按单页脱敏视图返回。未登记的资源和旧策略保持一致，一律 40301。
 
 ```bash
 # 仅在全新环境中初始化。已有单条策略也用下一条命令追加。

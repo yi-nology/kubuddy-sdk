@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -93,6 +94,55 @@ func TestOfflineRotationPreservesOtherCallers(t *testing.T) {
 	now = now.Add(2 * time.Hour)
 	check(false, "both", scopeB)
 	check(true, "overlap", scopeA)
+}
+
+func TestScopeResourcesRoundTrip(t *testing.T) {
+	root := t.TempDir()
+	path := func(parts ...string) string { return filepath.Join(root, filepath.Join(parts...)) }
+	withResources := strings.Replace(sampleScope, `"targets":{"api":"app"}`,
+		`"targets":{"api":"app"},"resources":["replicasets","pods","events"]`, 1)
+	scopePath := inputFile(t, path("scope.json"), withResources)
+	now := time.Unix(1800000000, 0)
+	var logs bytes.Buffer
+	if err := run([]string{"issue", "-init", "-scope", scopePath, "-ttl", "1h", "-out", path("out")}, &logs, now); err != nil {
+		t.Fatal(err)
+	}
+	grants, err := readPolicy(path("out", "policy.json"))
+	if err != nil || len(grants) != 1 {
+		t.Fatal("missing grant", err)
+	}
+	if !slices.Equal(grants[0].Scope.Resources, []string{"replicasets", "pods", "events"}) {
+		t.Fatalf("resources lost: %+v", grants[0].Scope.Resources)
+	}
+	clientPath := path("out", "client.json")
+	if err = run([]string{"verify", "-client", clientPath, "-policy", path("out", "policy.json"), "-scope", scopePath}, &logs, now); err != nil {
+		t.Fatal(err)
+	}
+	legacy := inputFile(t, path("legacy.json"), sampleScope)
+	if err = run([]string{"verify", "-client", clientPath, "-policy", path("out", "policy.json"), "-scope", legacy}, &logs, now); err == nil {
+		t.Fatal("scope without resources verified against a resource grant")
+	}
+
+	for name, raw := range map[string]string{
+		"unknown":   strings.Replace(withResources, `"events"`, `"secrets"`, 1),
+		"duplicate": strings.Replace(withResources, `"events"`, `"pods"`, 1),
+		"wrongtype": strings.Replace(withResources, `["replicasets","pods","events"]`, `"pods"`, 1),
+		"extra":     strings.Replace(withResources, `"resources"`, `"resource":["pods"],"resources"`, 1),
+	} {
+		bad := inputFile(t, path(name+".json"), raw)
+		if err = run([]string{"issue", "-init", "-scope", bad, "-ttl", "1h", "-out", path(name)}, &logs, now); err == nil {
+			t.Fatalf("%s scope accepted", name)
+		}
+	}
+
+	// 旧版策略（无 resources）仍可读取，并拒绝带上 resources 的字段。
+	if err = run([]string{"issue", "-init", "-scope", legacy, "-ttl", "1h", "-out", path("plain")}, &logs, now); err != nil {
+		t.Fatal(err)
+	}
+	plain, err := readPolicy(path("plain", "policy.json"))
+	if err != nil || len(plain[0].Scope.Resources) != 0 {
+		t.Fatal("legacy scope gained resources", err)
+	}
 }
 
 func TestPolicyRejectsAmbiguousInput(t *testing.T) {

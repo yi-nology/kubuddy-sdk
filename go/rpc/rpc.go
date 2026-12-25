@@ -236,12 +236,12 @@ func NewClient(opts ...Option) (Client, error) {
 	}
 	clientOpts := []client.Option{
 		dial,
+		client.WithSuite(kitexotel.NewClientTracingSuite()),
 		client.WithRPCTimeout(o.rpcTimeout),
 		client.WithConnectTimeout(o.connectTimeout),
 		ekitkitex.WithBizErrorBridge(),
 		client.WithMiddlewareBuilder(accessKeyMiddlewareBuilder(o.accessKey, o.provider)),
 	}
-	clientOpts = append(clientOpts, kitexotel.NewTracingClientOptions()...)
 	return kubuddyrpcservice.NewClient(DiscoveryName, clientOpts...)
 }
 
