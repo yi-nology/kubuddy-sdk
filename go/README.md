@@ -33,6 +33,8 @@ go get github.com/yi-nology/kubuddy-sdk/go@v0.5.0
 - 运维：`ListAuditEvents` / `IterAuditEvents` / `Health` / `Ready` / `Metrics`
 - MCP：`Initialize` / `ListTools` / `CallTool` / `CallToolJSON` / `Ping`
 - RPC 提供五个类型化只读方法、分页迭代、按范围核对部署及底层 Kitex 别名。
+- RPC 另有 `ListDeployments`：按集群解码缓存中的 Deployment（命名空间在客户端过滤，
+  服务端契约没有该字段），返回不含 Pod 原样的 `DeploymentState`。
 - 完整目录收录 184 条路由。其他 HTTP 接口可用 `Do`、`DoOps` 或 `DoEnvelope` 调用。
 
 ## REST 快速开始
