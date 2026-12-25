@@ -100,7 +100,7 @@ func TestScopeResourcesRoundTrip(t *testing.T) {
 	root := t.TempDir()
 	path := func(parts ...string) string { return filepath.Join(root, filepath.Join(parts...)) }
 	withResources := strings.Replace(sampleScope, `"targets":{"api":"app"}`,
-		`"targets":{"api":"app"},"resources":["replicasets","pods","events"]`, 1)
+		`"targets":{"api":"app"},"resources":["replicasets","pods","events","services"]`, 1)
 	scopePath := inputFile(t, path("scope.json"), withResources)
 	now := time.Unix(1800000000, 0)
 	var logs bytes.Buffer
@@ -111,7 +111,7 @@ func TestScopeResourcesRoundTrip(t *testing.T) {
 	if err != nil || len(grants) != 1 {
 		t.Fatal("missing grant", err)
 	}
-	if !slices.Equal(grants[0].Scope.Resources, []string{"replicasets", "pods", "events"}) {
+	if !slices.Equal(grants[0].Scope.Resources, []string{"replicasets", "pods", "events", "services"}) {
 		t.Fatalf("resources lost: %+v", grants[0].Scope.Resources)
 	}
 	clientPath := path("out", "client.json")
@@ -126,7 +126,7 @@ func TestScopeResourcesRoundTrip(t *testing.T) {
 	for name, raw := range map[string]string{
 		"unknown":   strings.Replace(withResources, `"events"`, `"secrets"`, 1),
 		"duplicate": strings.Replace(withResources, `"events"`, `"pods"`, 1),
-		"wrongtype": strings.Replace(withResources, `["replicasets","pods","events"]`, `"pods"`, 1),
+		"wrongtype": strings.Replace(withResources, `["replicasets","pods","events","services"]`, `"pods"`, 1),
 		"extra":     strings.Replace(withResources, `"resources"`, `"resource":["pods"],"resources"`, 1),
 	} {
 		bad := inputFile(t, path(name+".json"), raw)
