@@ -1,5 +1,9 @@
 # Go SDK 更新记录
 
+## 未发布
+
+- 观察凭据：`rpc.DeploymentObserver` 新增 `ListReplicaSets`、`ListPods`、`ListEvents`、`ListServices`，按页返回带身份、归属与分页校验的脱敏资源树视图。
+
 ## go/v0.7.0
 
 适用于 KuBuddy Server v0.5.3。
