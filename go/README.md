@@ -8,7 +8,7 @@
 ## 安装
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.5.0
+go get github.com/yi-nology/kubuddy-sdk/go@v0.7.0
 ```
 
 要求 Go ≥ `go.mod` 的 go 指令（当前 1.26.0）。根包 `kubuddy` 与 `mcp` 包只依赖标准库与

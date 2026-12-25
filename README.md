@@ -9,7 +9,7 @@
 
 | 语言 | 目录 | 模块 / 包 | 当前版本 | 状态 |
 | --- | --- | --- | --- | --- |
-| Go | [`go/`](go/README.md) | `github.com/yi-nology/kubuddy-sdk/go` | `go/v0.5.0` | ✅ 可用：REST + MCP + RPC + 19095 运维面，支持受限的 Deployment 和 Pod 核对 |
+| Go | [`go/`](go/README.md) | `github.com/yi-nology/kubuddy-sdk/go` | `go/v0.7.0` | ✅ 可用：REST + MCP + RPC + 19095 运维面，支持受限的 Deployment 和 Pod 核对 |
 | Python | [`python/`](python/README.md) | `kubuddy-sdk`（规划） | — | 📋 规划中（目录与选型已定） |
 | Java | [`java/`](java/README.md) | `cn.kubuddy:kubuddy-sdk`（规划） | — | 📋 规划中 |
 | Rust | [`rust/`](rust/README.md) | `kubuddy-sdk`（规划） | — | 📋 规划中 |
@@ -51,7 +51,7 @@ kubuddy-sdk/
 ## Go SDK 快速开始
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.5.0
+go get github.com/yi-nology/kubuddy-sdk/go@v0.7.0
 ```
 
 复用服务进程已有的 `*nnsclient.ServiceClient`，传入独立机器凭据。以下片段使用 `github.com/yi-nology/kubuddy-sdk/go/rpc`。
