@@ -1,8 +1,18 @@
 # Go SDK 更新记录
 
-## 未发布（审计修复）
+## go/v0.7.0
 
-- 观察凭据：`scope.resources` 接受 `services`，服务端按 Pod 选择器归属返回目标 Deployment 独占的 Service（服务端 v0.5.3 起）。
+适用于 KuBuddy Server v0.5.3。
+
+- 观察凭据：`scope` 文件与离线工具支持 `resources`，可登记 `replicasets`、`pods`、`events`、`services`（服务端 v0.5.3 起）。服务端按 ownerReference / involvedObject 与 Pod 选择器归属收敛到目标 Deployment，并按单页脱敏视图返回。
+- 默认 User-Agent 与 MCP `clientInfo` 版本更新为 `0.7.0`。
+
+## go/v0.6.0
+
+- `rpc`：新增 `ListDeployments` 按集群列出 Deployment。
+
+## go/v0.5.1
+
 - 登录契约：修正 400/401/500 状态说明；`APIError` 增加 `Data` 保留错误信封 data；MFA 校验码必填返回
   `*MFARequiredError`（`errors.Is(err, ErrMFARequired)`，仍可 errors.As 回 `*APIError`）；
   `LoginResult.MFARequired` 标记 Deprecated（服务端成功响应从不设置）。

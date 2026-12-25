@@ -162,7 +162,7 @@ func TestMCPRedirectIsolation(t *testing.T) {
 	sink := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Error("unexpected redirect") }))
 	defer sink.Close()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.UserAgent() != "kubuddy-sdk-go/0.5.0" {
+		if r.UserAgent() != "kubuddy-sdk-go/0.7.0" {
 			t.Error("unexpected user agent")
 		}
 		http.Redirect(w, r, sink.URL, http.StatusTemporaryRedirect)

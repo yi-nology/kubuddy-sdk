@@ -10,7 +10,7 @@
 | 使用原始 Thrift 或对接旧代码 | `rpc.NewServiceClient`、`rpc.WrapReader` | 按方法选用相应身份 |
 
 ```bash
-go get github.com/yi-nology/kubuddy-sdk/go@v0.5.0
+go get github.com/yi-nology/kubuddy-sdk/go@v0.7.0
 ```
 
 Go 1.26 起可用。下文省略标准库导入，SDK 的两个包为 `github.com/yi-nology/kubuddy-sdk/go` 和 `github.com/yi-nology/kubuddy-sdk/go/rpc`。完整适配代码见 [examples/integration/service.go](examples/integration/service.go)。
@@ -45,12 +45,12 @@ for c, err := range reader.IterClusters(ctx, rpc.ClusterQuery{HealthStatus: "rea
 
 ## 2. 为每个调用方配置观察授权
 
-服务端需支持 `rollout.schema=1`。**所有副本升级到 v0.5.0 后再切换为数组策略**。每个授权包含一个集群、一个命名空间和最多 32 个目标。查看[服务端策略与挂载说明](https://github.com/yi-nology/kubuddy-service/blob/v0.5.0/docs/deployment-observer.md)。
+服务端需支持 `rollout.schema=1`。**所有副本升级到 v0.5.0 后再切换为数组策略**。每个授权包含一个集群、一个命名空间和最多 32 个目标。查看[服务端策略与挂载说明](https://github.com/yi-nology/kubuddy-service/blob/v0.5.3/docs/deployment-observer.md)。
 
 离线工具只读取本机文件，输出至新的私有目录，不连接 Kubernetes。安装后确保 Go 的可执行文件目录位于 `PATH`。
 
 ```bash
-go install github.com/yi-nology/kubuddy-sdk/go/cmd/kubuddy-observer@v0.5.0
+go install github.com/yi-nology/kubuddy-sdk/go/cmd/kubuddy-observer@v0.7.0
 ```
 
 用实际集群信息填写 `scope-a.json`，其中 `targets` 的键为 Deployment 名，值为容器名。
