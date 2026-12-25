@@ -226,6 +226,8 @@ for _, item := range page.List {
 
 已有 Kitex 客户端可传给 `rpc.WrapReader`，或继续调用原始 Thrift 方法读取 `PayloadJson`。`NewServiceClient` 强制使用传入的 NNS 实例，`NewClient` 仍支持本地直连。处理原始错误时可使用 `rpc.Code`、`rpc.Classify` 和 `errors.As`。查询条件和所有方法见[接入指南](SERVICE_INTEGRATION.md)。
 
+使用受范围限制的观察凭据读取资源树时，使用 `rpc.DeploymentObserver` 的类型化方法：`ListReplicaSets`、`ListPods`、`ListEvents`、`ListServices`。它们按页返回脱敏视图并核对集群身份、UID、目标归属与分页，不经过 `Reader.ListK8sObjects` 的 `ClusterCacheItem` 校验。
+
 ## 任意路由
 
 ```go

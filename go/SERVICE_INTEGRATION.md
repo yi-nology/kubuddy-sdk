@@ -137,6 +137,19 @@ renderDiagnostics(report)
 - 控制台仅需采样时可调用 `Snapshot`，缺失的目标见 `Missing`。已有采样和独立读取的服务可以直接调用 `AssessDeployments(scope, snapshot, live, now, policy)`。已有 `ObserveDeployments` 调用保持全量要求。
 - 默认允许 2 个并发核对，包含独立读取阶段。RPC 默认超时 6 秒，整次核对的截止时间由调用方传入。不要在同一请求里回退到 HTTP、直连或权限更高的机器凭据。
 
+### 读取观察凭据的资源树
+
+服务端 `v0.5.3` 起，运维策略可在 `scope.resources` 登记 `replicasets`、`pods`、`events`、`services`。仍使用同一个 `DeploymentObserver` 调用类型化方法，SDK 会把结果解码并核对 `clusterId`、`clusterName`、UID、本地目标归属和分页窗口。
+
+```go
+sets, err := observer.ListReplicaSets(ctx, rpc.ObserverResourceQuery{PageSize: 100})
+pods, err := observer.ListPods(ctx, rpc.ObserverResourceQuery{PageSize: 100})
+events, err := observer.ListEvents(ctx, rpc.ObserverResourceQuery{Name: "api-1-abc"})
+services, err := observer.ListServices(ctx, rpc.ObserverResourceQuery{})
+```
+
+`ObserverResourceQuery` 的 `Name` 是精确过滤，Event 按 `involvedObject.name` 匹配。`PageNum` 缺省为 1，`PageSize` 缺省为 100，上限 1000，返回的 `Total` 是过滤后的总数。`ListK8sObjects` 面向机器账号的缓存对象；观察凭据返回的是脱敏资源树载荷，请使用上述方法，避免把它当 `ClusterCacheItem` 解码。
+
 | `State` | 典型 `Reason` | 建议处理 |
 | --- | --- | --- |
 | `matched` | `consistent` | Deployment 标识、代次、版本、副本、镜像与所属 Pod 均通过检查 |
